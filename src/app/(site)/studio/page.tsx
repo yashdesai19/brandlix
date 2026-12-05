@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "../_seo/page-metadata";
 import "@/styles/fonts-shell.css";
 import "@/styles/shell.css";
 import "@/styles/studio.css";
@@ -8,10 +9,11 @@ import { ShellEffects } from "@/components/shell/ShellEffects";
 import { CtaBand, SiteFooter } from "@/components/shell/SiteFooter";
 import { SiteNav } from "@/components/shell/SiteNav";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Studio — Brandlix",
   description: "Brandlix is a graphic design and branding studio. What we believe and how we work.",
-};
+  path: "/studio",
+});
 
 export default function StudioPage() {
   return (

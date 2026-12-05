@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { ALLOW_INDEXING, SITE_URL } from "./_seo/site-url";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  robots: ALLOW_INDEXING ? { index: true, follow: true } : { index: false, follow: false },
+};
 
 const PRELOAD_FONTS = ["inter", "intertight", "fraunces", "fraunces-i"];
 
