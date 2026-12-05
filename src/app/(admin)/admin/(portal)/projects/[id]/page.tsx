@@ -10,6 +10,8 @@ import { requireAdmin } from "@/lib/admin/auth";
 import { isUuid } from "@/lib/admin/forms";
 import { formatDate, formatDateTime, formatINR, formatShortDate, humanize, istDay } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { Composer } from "../../messages/Composer";
+import { MESSAGE_COLUMNS, MessageList, type MessageRow } from "../../messages/MessageList";
 import { deleteProject, setProjectStatus } from "../actions";
 
 export const metadata: Metadata = { title: "Project" };
@@ -44,6 +46,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   ]);
   // history of the project, its tasks, and its files' uploads / reviews (ids are unique across tables)
   const versionIds = (versions ?? []).map((v) => v.id).filter((v): v is string => !!v);
+  const { data: messages } = await supabase.from("messages").select(MESSAGE_COLUMNS).eq("project_id", id).order("created_at", { ascending: false }).limit(30);
   const { data: activity } = await supabase.from("activity_logs").select("id, summary, created_at, actor:profiles(full_name)")
     .in("entity_id", [id, ...taskIds, ...versionIds].slice(0, 300)).order("created_at", { ascending: false }).limit(25);
 
@@ -66,6 +69,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       <BackLink href="/admin/projects">Projects</BackLink>
       {notice === "saved" && <Alert tone="success" className="mb-6">Saved.</Alert>}
       {notice === "task-deleted" && <Alert tone="success" className="mb-6">Task deleted.</Alert>}
+      {notice === "file-deleted" && <Alert tone="success" className="mb-6">File deleted.</Alert>}
       {notice === "team-failed" && <Alert tone="warning" className="mb-6">Project saved, but the team couldn&apos;t be updated. Try again from Edit.</Alert>}
       {notice === "delete-blocked" && <Alert tone="danger" className="mb-6">This project has files or payment records, so it can&apos;t be deleted. Mark it Completed or On Hold instead.</Alert>}
 
@@ -134,13 +138,15 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           </Card>
 
           <Card>
-            <CardHeader title="Files & approvals" description="Uploading and reviewing designs arrives with the Files & Approvals module." />
+            <CardHeader title="Files & approvals" description="Latest version of each file and its review status"
+              action={<Link href={`/admin/files/new?project=${id}`} className="text-sm font-semibold underline-offset-4 hover:underline">Upload</Link>} />
             {assets?.length ? (
               <ul className="divide-y divide-line">
                 {assets.map((a) => {
                   const v = latestVersion.get(a.id);
                   return (
-                    <li key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                    <li key={a.id}>
+                      <Link href={`/admin/files/${a.id}`} className="flex flex-wrap items-center gap-3 px-5 py-3 transition hover:bg-paper">
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{a.title} <span className="text-xs font-normal text-muted">· {humanize(a.kind)}</span></p>
                         <p className="truncate text-xs text-muted">
@@ -151,15 +157,17 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                         {v?.approval_status === "revision_required" && v.last_feedback && <p className="mt-1 text-xs text-danger">“{v.last_feedback}”</p>}
                       </div>
                       {v?.approval_status && <Badge tone={APPROVAL_TONE[v.approval_status]}>{humanize(v.approval_status)}</Badge>}
+                      </Link>
                     </li>
                   );
                 })}
               </ul>
-            ) : <EmptyState icon={<FileCheck2 />} title="No files yet" />}
+            ) : <EmptyState icon={<FileCheck2 />} title="No files yet"><Link href={`/admin/files/new?project=${id}`} className="underline underline-offset-4">Upload the first file</Link></EmptyState>}
           </Card>
 
           <Card>
-            <CardHeader title="Payments" description="Freelancer work recorded against this project" />
+            <CardHeader title="Payments" description="Freelancer work recorded against this project"
+              action={<Link href={`/admin/payments/new?project=${id}`} className="text-sm font-semibold underline-offset-4 hover:underline">Add work</Link>} />
             {work?.length ? (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[560px] text-left text-sm">
@@ -169,7 +177,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                   <tbody className="divide-y divide-line">
                     {work.map((w) => (
                       <tr key={w.id}>
-                        <td className="px-5 py-3"><p className="font-medium">{w.description}</p><p className="text-xs text-muted">{(w.staff_id && payeeName.get(w.staff_id)) ?? ""}{w.work_date ? ` · ${formatDate(w.work_date)}` : ""}</p></td>
+                        <td className="px-5 py-3"><Link href={`/admin/payments/${w.id}`} className="font-medium hover:underline">{w.description}</Link><p className="text-xs text-muted">{(w.staff_id && payeeName.get(w.staff_id)) ?? ""}{w.work_date ? ` · ${formatDate(w.work_date)}` : ""}</p></td>
                         <td className="px-5 py-3 text-right tabular-nums">{formatINR(w.gross_paise)}</td>
                         <td className="px-5 py-3 text-right tabular-nums">{formatINR(w.paid_paise)}</td>
                         <td className="px-5 py-3 text-right font-semibold tabular-nums">{formatINR(w.balance_paise)}</td>
@@ -180,6 +188,12 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                 </table>
               </div>
             ) : <EmptyState icon={<Wallet />} title="No payment records yet" />}
+          </Card>
+
+          <Card>
+            <CardHeader title="Notes & comments" description="Internal notes on this project, and comments on its tasks" />
+            <div className="border-b border-line p-5"><Composer projectId={id} placeholder="Add a project note…" /></div>
+            <MessageList messages={(messages ?? []) as unknown as MessageRow[]} showContext={false} empty="No notes yet." />
           </Card>
         </div>
 
@@ -234,7 +248,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           </Card>
 
           <Card>
-            <CardHeader title="Meetings" />
+            <CardHeader title="Meetings" action={<Link href={`/admin/meetings/new?project=${id}`} className="text-sm font-semibold underline-offset-4 hover:underline">Schedule</Link>} />
             {meetings?.length ? (
               <ul className="divide-y divide-line">
                 {meetings.map((m) => (

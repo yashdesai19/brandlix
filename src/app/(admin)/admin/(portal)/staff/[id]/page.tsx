@@ -135,7 +135,8 @@ export default async function StaffDetailPage({ params, searchParams }: { params
           </Card>
 
           <Card>
-            <CardHeader title="Payment history" description="Agreed work and payments recorded for this person" />
+            <CardHeader title="Payment history" description="Agreed work and payments recorded for this person"
+              action={<Link href={`/admin/payments?staff=${id}`} className="text-sm font-semibold underline-offset-4 hover:underline">Open ledger</Link>} />
             {entries.data?.length ? (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[560px] text-left text-sm">
@@ -145,7 +146,7 @@ export default async function StaffDetailPage({ params, searchParams }: { params
                   <tbody className="divide-y divide-line">
                     {entries.data.map((e) => (
                       <tr key={e.id}>
-                        <td className="px-5 py-3"><p className="font-medium">{e.description}</p><p className="text-xs text-muted">{e.work_date ? formatDate(e.work_date) : ""}</p></td>
+                        <td className="px-5 py-3"><Link href={`/admin/payments/${e.id}`} className="font-medium hover:underline">{e.description}</Link><p className="text-xs text-muted">{e.work_date ? formatDate(e.work_date) : ""}</p></td>
                         <td className="px-5 py-3 text-right tabular-nums">{formatINR(e.gross_paise)}</td>
                         <td className="px-5 py-3 text-right tabular-nums">{formatINR(e.paid_paise)}</td>
                         <td className="px-5 py-3 text-right font-semibold tabular-nums">{formatINR(e.balance_paise)}</td>

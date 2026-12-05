@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarDays, Clock, Inbox, Sparkles } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock, Inbox, Megaphone, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { inquiryStatus } from "@/components/admin/status";
@@ -16,19 +16,24 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const today = istDay();
   const { from, to } = istDayBounds(today);
   const weekAhead = istDay(7);
+  const { from: weekEndFrom } = istDayBounds(istDay(8));
 
-  const [staff, projects, tasks, payables, inquiries, meetings, deadlines, activity, latestInquiries] = await Promise.all([
+  const [staff, projects, tasks, payables, inquiries, meetings, deadlines, activity, latestInquiries, pinned] = await Promise.all([
     supabase.from("staff").select("id", { count: "exact", head: true }).eq("status", "active"),
     supabase.from("projects").select("id", { count: "exact", head: true }).in("status", ["new", "in_progress", "review", "approved"]),
     supabase.from("tasks").select("id", { count: "exact", head: true }).neq("status", "completed"),
     supabase.from("work_entry_balances").select("balance_paise, staff_id").neq("payment_status", "paid"),
     supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
-    supabase.from("meetings").select("id, title, starts_at, ends_at, meeting_url, project:projects(code, name)").gte("starts_at", from).lt("starts_at", to).order("starts_at"),
+    supabase.from("meetings").select("id, title, starts_at, ends_at, meeting_url, project:projects(code, name)").gte("starts_at", from).lt("starts_at", weekEndFrom).order("starts_at").limit(12),
     supabase.from("tasks").select("id, title, due_date, status, priority, project:projects(code, name)").neq("status", "completed").not("due_date", "is", null).lte("due_date", weekAhead).order("due_date").limit(8),
     supabase.from("activity_logs").select("id, summary, action, created_at").order("created_at", { ascending: false }).limit(8),
     supabase.from("inquiries").select("id, name, company, services, status, created_at").order("created_at", { ascending: false }).limit(5),
+    supabase.from("messages").select("id, body, created_at, author:profiles(full_name)").eq("pinned", true).order("created_at", { ascending: false }).limit(2),
   ]);
 
+  const tomorrowStart = new Date(to).getTime();
+  const isLater = (iso: string) => new Date(iso).getTime() >= tomorrowStart;
+  const laterMeetings = (meetings.data ?? []).filter((m) => isLater(m.starts_at));
   const owed = (payables.data ?? []).reduce((sum, r) => sum + (r.balance_paise ?? 0), 0);
   const owedPeople = new Set((payables.data ?? []).map((r) => r.staff_id)).size;
   const firstName = admin.fullName.split(/\s+/)[0];
@@ -47,6 +52,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         title={`Good to see you, ${firstName}.`} description="What needs attention across the studio today." />
 
       {notice === "password-updated" && <Alert tone="success" className="mb-6">Your password has been updated.</Alert>}
+      {pinned.data?.map((m) => (
+        <Link key={m.id} href="/admin/messages?kind=announcement" className="mb-3 flex items-start gap-3 rounded-2xl border border-signal bg-signal/15 px-5 py-3.5 transition hover:bg-signal/25" data-announcement>
+          <Megaphone aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span className="min-w-0 flex-1 text-sm"><span className="line-clamp-2 whitespace-pre-wrap">{m.body}</span><span className="mt-0.5 block text-xs text-muted">{m.author?.full_name ?? "Admin"} · {timeAgo(m.created_at)}</span></span>
+        </Link>
+      ))}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {stats.map((s) => {
@@ -70,21 +81,24 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.25fr_1fr] [&>*]:min-w-0">
         <div className="grid content-start gap-6">
           <Card>
-            <CardHeader title="Today's meetings" description={formatShortDate(today)} />
+            <CardHeader title="Meetings" description={`Today (${formatShortDate(today)}) and the next 7 days${laterMeetings.length ? ` · ${laterMeetings.length} later this week` : ""}`}
+              action={<Link href="/admin/meetings" className="text-sm font-semibold underline-offset-4 hover:underline">Calendar</Link>} />
             {meetings.data?.length ? (
               <ul className="divide-y divide-line">
                 {meetings.data.map((m) => (
                   <li key={m.id} className="flex items-center gap-4 px-5 py-3.5">
-                    <div className="w-24 shrink-0 text-sm font-semibold tabular-nums">{formatTime(m.starts_at)}</div>
+                    <div className="w-24 shrink-0 text-sm font-semibold tabular-nums">
+                      {!isLater(m.starts_at) ? formatTime(m.starts_at) : <>{formatShortDate(m.starts_at)}<span className="block text-xs font-normal text-muted">{formatTime(m.starts_at)}</span></>}
+                    </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[15px] font-medium">{m.title}</p>
+                      <Link href={`/admin/meetings/${m.id}`} className="block truncate text-[15px] font-medium hover:underline">{m.title}</Link>
                       {m.project && <p className="truncate text-xs text-muted">{m.project.code} · {m.project.name}</p>}
                     </div>
                     {m.meeting_url && <a href={m.meeting_url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold underline-offset-4 hover:underline">Join</a>}
                   </li>
                 ))}
               </ul>
-            ) : <EmptyState icon={<CalendarDays />} title="No meetings today" />}
+            ) : <EmptyState icon={<CalendarDays />} title="No meetings this week" />}
           </Card>
 
           <Card>

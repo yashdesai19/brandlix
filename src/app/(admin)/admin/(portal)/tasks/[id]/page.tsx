@@ -11,6 +11,8 @@ import { projectOptions } from "@/lib/admin/projects";
 import { staffOptions } from "@/lib/admin/staff";
 import { formatDate, formatDateTime, humanize, istDay } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { Composer } from "../../messages/Composer";
+import { MESSAGE_COLUMNS, MessageList, type MessageRow } from "../../messages/MessageList";
 import { deleteTask } from "../actions";
 import { TaskForm } from "../TaskForm";
 
@@ -38,6 +40,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
       : Promise.resolve({ data: [] as never[] }),
   ]);
   const versionIds = (versions ?? []).map((v) => v.id).filter((v): v is string => !!v);
+  const { data: comments } = await supabase.from("messages").select(MESSAGE_COLUMNS).eq("task_id", id).order("created_at");
   const { data: activity } = await supabase.from("activity_logs").select("id, summary, created_at, actor:profiles(full_name)")
     .in("entity_id", [id, ...versionIds]).order("created_at", { ascending: false }).limit(20);
 
@@ -82,15 +85,17 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
           </Card>
 
           <Card>
-            <CardHeader title="Reference & final files" description="Uploads arrive with the Files & Approvals module." />
+            <CardHeader title="Reference & final files" action={<Link href={`/admin/files/new?task=${id}`} className="text-sm font-semibold underline-offset-4 hover:underline">Upload</Link>} />
             {assets?.length ? (
               <ul className="divide-y divide-line">
                 {sortedAssets.map((a) => {
                   const v = latest.get(a.id);
                   return (
-                    <li key={a.id} className="flex items-center gap-3 px-5 py-3 text-sm">
+                    <li key={a.id}>
+                      <Link href={`/admin/files/${a.id}`} className="flex items-center gap-3 px-5 py-3 text-sm transition hover:bg-paper">
                       <span className="min-w-0 flex-1"><span className="font-medium">{a.title}</span><span className="block truncate text-xs text-muted">{humanize(a.kind)}{v ? ` · v${v.version} · ${v.original_name}` : ""}</span></span>
                       {v?.approval_status && <Badge tone={APPROVAL_TONE[v.approval_status]}>{humanize(v.approval_status)}</Badge>}
+                      </Link>
                     </li>
                   );
                 })}
@@ -98,6 +103,11 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
             ) : <EmptyState icon={<FileCheck2 />} title="No files linked" />}
           </Card>
 
+          <Card>
+            <CardHeader title="Comments" description="Oldest first" />
+            <MessageList messages={(comments ?? []) as unknown as MessageRow[]} showContext={false} empty="No comments yet." />
+            <div className="border-t border-line p-5"><Composer taskId={id} placeholder="Add a comment…" /></div>
+          </Card>
           <ActivityCard items={activity ?? []} title="History" />
           <DangerZone action={deleteTask} id={id} noun="task" />
         </div>
