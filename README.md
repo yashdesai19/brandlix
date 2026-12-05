@@ -10,6 +10,8 @@ The Brandlix website and its admin portal, in one **Next.js 16 + React 19 + Type
   with row-level security and an audit trail), admin sign-in, the `/admin` portal shell, a dashboard,
   and website inquiries: Contact briefs are now stored (and optionally emailed) instead of relying only on
   the visitor's email app. Setup: **[docs/SETUP.md](docs/SETUP.md)**. Database: **[docs/DATABASE.md](docs/DATABASE.md)**.
+- **Phase 3 (people and work):** Staff & Freelancers, Clients, Projects (with a detail page showing tasks,
+  files, approvals, meetings, payments and history) and Tasks (list and Kanban), per Management brief §3.1–3.4.
 
 The original folders (`Brandlix-Master/01`–`06`) are reference material and are never edited.
 
@@ -40,7 +42,8 @@ src/
   app/
     (site)/            public website root layout + /, /studio, /contact (contact/actions.ts stores briefs)
     (admin)/           admin root layout (Tailwind) + /admin: login, forgot/reset password, auth routes,
-                       (portal)/dashboard, inquiries (+ [id], export), settings
+                       (portal)/dashboard, inquiries (+ [id], export), settings,
+                       staff, clients, projects (each: list, new, [id], [id]/edit), tasks (list/Kanban, new, [id])
     global-not-found.tsx, icon.svg
   proxy.ts             refreshes the admin session; signed-out visitors go to /admin/login
   config/site.ts       contact details (single source of truth)
@@ -56,10 +59,13 @@ src/
     home/              init.ts (boot + destroy), dom-motion.ts (GSAP), flags.ts, fallback-scenes.ts (2D SVG)
     supabase/          server.ts (acts as the signed-in user), service.ts (secret key, server-only),
                        proxy.ts, env.ts, database.types.ts (generated)
-    admin/             auth.ts (requireAdmin: every admin page and action), paths.ts, inquiries.ts, password.ts
+    admin/             auth.ts (requireAdmin: every admin page and action), paths.ts, inquiries.ts, password.ts,
+                       forms.ts (form state, zod helpers, ₹ ↔ paise), staff.ts, clients.ts, projects.ts, tasks.ts
     inquiry.ts, email.ts   brief validation, spam checks, rate limit, storage, Resend notification
     scroll.ts, toast.ts, transition.ts, format.ts (₹ and IST)
-  components/admin/    ui.tsx (buttons, fields, cards, badges), Sidebar, AuthShell, SubmitButton, status.ts
+  components/admin/    ui.tsx (buttons, fields, cards, badges), Sidebar, AuthShell, SubmitButton, status.ts (labels and
+                       colours for every status), common.tsx (filters, tables, pagination, avatars, activity, delete),
+                       form.tsx (form errors, keep typed values after a failed submit, people picker)
   styles/              page CSS ported verbatim from the approved sources, plus the @font-face files
 supabase/              migrations/ (schema, RLS, triggers, storage), tests/ (pgTAP), seed.sql (local demo
                        data), templates/recovery.html, config.jsonc (local stack)
@@ -134,6 +140,14 @@ Both use your installed Chrome. 3D runs on software WebGL (SwiftShader) there, w
   says "Send brief" and stores it (showing a reference like `BX-3F9A2C1B`); "send it from your email app"
   stays as a fallback. Without Supabase the page is exactly the approved version.
 
-## Next (Phase 3, per the build plan)
-Staff & freelancers, clients, projects (with detail pages) and tasks (list + Kanban) on top of the
-existing tables. The sidebar already lists these modules as "Soon".
+## Phase 3 notes
+- **Kanban:** native drag and drop (no extra library). Every card also has a "Move to" menu, so the board works
+  with a keyboard or a touch screen. Dropping a card renumbers its column; only the column change is logged.
+- **Deleting:** staff are deactivated, never deleted (their projects and payments stay). A client with projects,
+  or a project with files or payment records, cannot be deleted.
+- **Files on tasks and projects** are shown read-only; uploading and approving arrives with Files & Approvals.
+- **`npm run e2e:admin`** now covers Phase 3 as well (81 checks).
+
+## Next
+The remaining management modules (brief §3.5–3.10): meetings & calendar, files & approvals, payments, team
+communication, daily work reports and performance reports. They are listed in the sidebar as "Soon".

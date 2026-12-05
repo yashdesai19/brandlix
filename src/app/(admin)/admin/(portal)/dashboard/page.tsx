@@ -88,19 +88,22 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </Card>
 
           <Card>
-            <CardHeader title="Upcoming deadlines" description="Open tasks due in the next 7 days, and anything overdue" />
+            <CardHeader title="Upcoming deadlines" description="Open tasks due in the next 7 days, and anything overdue"
+              action={<Link href="/admin/tasks?due=overdue" className="text-sm font-semibold underline-offset-4 hover:underline">Overdue tasks</Link>} />
             {deadlines.data?.length ? (
               <ul className="divide-y divide-line">
                 {deadlines.data.map((t) => {
                   const overdue = !!t.due_date && t.due_date < today;
                   return (
-                    <li key={t.id} className="flex items-center gap-4 px-5 py-3.5">
+                    <li key={t.id}>
+                      <Link href={`/admin/tasks/${t.id}`} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-paper">
                       <div className={cn("w-24 shrink-0 text-sm font-semibold tabular-nums", overdue && "text-danger")}>{t.due_date === today ? "Today" : formatShortDate(t.due_date!)}</div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[15px] font-medium">{t.title}</p>
                         {t.project && <p className="truncate text-xs text-muted">{t.project.code} · {t.project.name}</p>}
                       </div>
                       {overdue ? <Badge tone="danger">Overdue</Badge> : t.priority === "urgent" || t.priority === "high" ? <Badge tone="warning">{t.priority === "urgent" ? "Urgent" : "High"}</Badge> : null}
+                      </Link>
                     </li>
                   );
                 })}

@@ -16,10 +16,10 @@ interface NavItem { label: string; icon: LucideIcon; href?: string; badgeKey?: "
 const NAV: { group: string; items: NavItem[] }[] = [
   { group: "Operations", items: [
     { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
-    { label: "Staff & Freelancers", icon: Users },
-    { label: "Clients", icon: Building2 },
-    { label: "Projects", icon: FolderKanban },
-    { label: "Tasks", icon: ListChecks },
+    { label: "Staff & Freelancers", href: "/admin/staff", icon: Users },
+    { label: "Clients", href: "/admin/clients", icon: Building2 },
+    { label: "Projects", href: "/admin/projects", icon: FolderKanban },
+    { label: "Tasks", href: "/admin/tasks", icon: ListChecks },
     { label: "Meetings & Calendar", icon: CalendarDays },
     { label: "Files & Approvals", icon: FileCheck2 },
     { label: "Payments", icon: Wallet },
