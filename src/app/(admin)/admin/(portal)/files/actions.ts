@@ -151,12 +151,12 @@ export async function deleteAsset(fd: FormData): Promise<void> {
   const { data: asset } = await supabase.from("file_assets").select("project_id, file_versions(id, storage_path, approval_events(id))").eq("id", id).maybeSingle();
   if (!asset) redirect("/admin/files");
   if (asset.file_versions.some((v) => v.approval_events.length > 0)) redirect(`/admin/files/${id}?notice=delete-blocked`);
+  // rows first: if storage cleanup then fails, the worst case is an unused object, never a record
+  // pointing at a missing file
   const paths = asset.file_versions.map((v) => v.storage_path);
-  if (paths.length) {
-    const { error } = await supabase.storage.from(BUCKET).remove(paths);
-    if (error) redirect(`/admin/files/${id}?notice=delete-failed`);
-  }
-  await supabase.from("file_assets").delete().eq("id", id);
+  const { error } = await supabase.from("file_assets").delete().eq("id", id);
+  if (error) redirect(`/admin/files/${id}?notice=delete-failed`);
+  if (paths.length) await supabase.storage.from(BUCKET).remove(paths);
   revalidatePath("/admin", "layout");
   redirect(`/admin/projects/${asset.project_id}?notice=file-deleted`);
 }

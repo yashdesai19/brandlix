@@ -25,7 +25,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     { label: "Payments", href: "/admin/payments", icon: Wallet },
     { label: "Team Communication", href: "/admin/messages", icon: MessagesSquare },
     { label: "Daily Work Reports", href: "/admin/daily-reports", icon: ClipboardList },
-    { label: "Performance Reports", icon: ChartColumn },
+    { label: "Performance Reports", href: "/admin/reports", icon: ChartColumn },
   ] },
   { group: "Website", items: [{ label: "Inquiries", href: "/admin/inquiries", icon: Inbox, badgeKey: "newInquiries" }] },
   { group: "System", items: [{ label: "Settings", href: "/admin/settings", icon: Settings }] },

@@ -184,6 +184,13 @@ try {
   await page.goto(`${APP}/admin/staff?skill=Packaging`);
   const pkg = await page.locator("tbody tr").allTextContents();
   check("staff: skill filter", pkg.length >= 1 && pkg.every((t) => t.includes("Packaging")), `${pkg.length} rows`);
+  await page.goto(`${APP}/admin/staff?skill=Packaging}`);
+  check("staff: an unknown or malformed skill is ignored, not used as a filter", (await page.locator("tbody tr").count()) === (await sb.from("staff").select("id", { count: "exact", head: true })).count);
+  {
+    const h = (await page.request.get(`${APP}/admin/staff`)).headers();
+    check("security: admin pages can't be framed and aren't MIME-sniffed",
+      h["x-frame-options"] === "DENY" && (h["content-security-policy"] ?? "").includes("frame-ancestors 'none'") && h["x-content-type-options"] === "nosniff" && h["referrer-policy"] === "strict-origin-when-cross-origin");
+  }
   await page.goto(`${APP}/admin/staff?work_type=full_time&status=active`);
   check("staff: work type + status filters", (await page.locator("tbody tr").allTextContents()).every((t) => t.includes("Full-time") && t.includes("Active")));
 
@@ -681,6 +688,43 @@ try {
   await Promise.all([page.waitForURL("**/admin/daily-reports?notice=deleted"), page.click("main button:has-text('Delete report')")]);
   check("daily reports: delete", !(await sb.from("daily_reports").select("id").eq("id", dr2.id).maybeSingle()).data);
 
+  // ---------- performance reports ----------
+  const statOf = async (id) => ((await page.textContent(`[data-stat='${id}'] p:nth-child(2)`)) ?? "").trim();
+  check("reports: sidebar links to the module", await page.isVisible("nav[aria-label=Admin] a[href='/admin/reports']"));
+  await page.goto(`${APP}/admin/reports`);
+  const [{ count: newN }, { count: overdueN }, { count: holdN }, { data: balRows }, { data: staffBal }] = await Promise.all([
+    sb.from("projects").select("id", { count: "exact", head: true }).eq("status", "new"),
+    sb.from("projects").select("id", { count: "exact", head: true }).lt("deadline", today0).neq("status", "completed"),
+    sb.from("projects").select("id", { count: "exact", head: true }).eq("status", "on_hold"),
+    sb.from("work_entry_balances").select("balance_paise"),
+    sb.from("staff_payment_summary").select("balance_paise").eq("staff_id", staffId).single(),
+  ]);
+  const inr = (p) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(p / 100);
+  check("reports: New / On hold / Overdue project counts match the records",
+    (await statOf("projects-new")) === String(newN) && (await statOf("projects-on-hold")) === String(holdN) && (await statOf("projects-overdue")) === String(overdueN),
+    `${await statOf("projects-new")}/${newN} ${await statOf("projects-overdue")}/${overdueN}`);
+  check("reports: pending freelancer balance matches the ledger", (await statOf("cost-balance")) === inr(balRows.reduce((s, r) => s + r.balance_paise, 0)));
+  check("reports: per-person balance matches the person's ledger", ((await page.textContent(`tr[data-person='${staffId}'] [data-col=balance]`)) ?? "") === inr(staffBal.balance_paise));
+  check("reports: monthly trend chart with legend and table view", (await page.locator("svg[role=img] [data-category]").count()) >= 1 && await page.isVisible("text=Show as table"));
+  // a project completed today (started 10 days ago) shows in the completion time and the period
+  const { data: doneP } = await sb.from("projects").insert({ client_id: fClient.id, name: "E2E Done project", start_date: istDayOf(-10), status: "completed" }).select("id").single();
+  await page.reload();
+  const avg = await statOf("avg-completion");
+  check("reports: average completion time is computed from completed projects", /^\d+(\.\d)? days$/.test(avg), avg);
+  await page.screenshot({ path: `${OUT}/reports-1440.png`, fullPage: true, caret: "initial" });
+  await page.goto(`${APP}/admin/reports?from=${istDayOf(-1)}&to=${today0}`);
+  check("reports: custom date range", ((await page.textContent("main header, main h1 + p, main p")) ?? "").length > 0 && (await page.inputValue("input[name=from]")) === istDayOf(-1));
+  await page.goto(`${APP}/admin/reports?preset=this-year`);
+  check("reports: 'This year' preset", (await page.inputValue("input[name=from]")) === `${today0.slice(0, 4)}-01-01`);
+  const rp = await page.request.get(`${APP}/admin/reports/export?type=projects&preset=this-year`);
+  const rpBody = await rp.text();
+  check("reports: projects CSV export", rp.headers()["content-type"].startsWith("text/csv") && rpBody.includes(fProject.code) && rpBody.includes("Days to complete"));
+  const rc = await (await page.request.get(`${APP}/admin/reports/export?type=costs&preset=this-year`)).text();
+  check("reports: costs CSV export ends with totals", rc.trim().split("\r\n").at(-1).startsWith('"Total"'));
+  const rs = await (await page.request.get(`${APP}/admin/reports/export?type=staff`)).text();
+  check("reports: workload CSV export lists people", rs.includes("E2E Designer"));
+  await sb.from("projects").delete().eq("id", doneP.id);
+
   // delete task, then project, then client
   await page.goto(`${APP}/admin/tasks/${taskB}`);
   await page.check("form:has(button:has-text('Delete task')) input[name=confirm]");
@@ -698,7 +742,7 @@ try {
   {
     const { ctx: cm, page: pm } = await newPage({ width: 390, height: 844 });
     await login(pm, ADMIN);
-    for (const path of ["/admin/staff", "/admin/clients", "/admin/projects", "/admin/tasks", "/admin/tasks?view=kanban", "/admin/meetings", "/admin/meetings?view=week", "/admin/meetings?view=month", "/admin/files", "/admin/payments", "/admin/messages", "/admin/daily-reports", "/admin/daily-reports?view=weekly"]) {
+    for (const path of ["/admin/staff", "/admin/clients", "/admin/projects", "/admin/tasks", "/admin/tasks?view=kanban", "/admin/meetings", "/admin/meetings?view=week", "/admin/meetings?view=month", "/admin/files", "/admin/payments", "/admin/messages", "/admin/daily-reports", "/admin/daily-reports?view=weekly", "/admin/reports"]) {
       await pm.goto(`${APP}${path}`);
       const ov = await pm.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       check(`mobile ${path}: no page-level horizontal overflow`, ov <= 0, `${ov}px`);

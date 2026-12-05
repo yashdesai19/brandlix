@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "File" };
 const NOTICES: Record<string, [string, "success" | "danger" | "warning"]> = {
   uploaded: ["Uploaded. The new version is pending review.", "success"],
   "delete-blocked": ["This file has been reviewed, so it's kept with its approval history.", "danger"],
-  "delete-failed": ["Couldn't remove the file from storage. Nothing was deleted; try again.", "danger"],
+  "delete-failed": ["Couldn't delete the file. Nothing was removed; try again.", "danger"],
 };
 
 export default async function FilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ v?: string; notice?: string }> }) {

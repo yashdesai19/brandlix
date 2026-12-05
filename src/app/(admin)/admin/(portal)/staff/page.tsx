@@ -30,18 +30,18 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   let query = supabase.from("staff")
     .select("id, full_name, email, phone, avatar_path, skills, work_type, rate_type, agreed_rate_paise, status, project_assignees(count)", { count: "exact" });
   if (f.q) query = query.or(`full_name.ilike.%${f.q}%,email.ilike.%${f.q}%`);
+  // the skill goes into an array literal: only a skill that actually exists is used as a filter
+  const { data: allSkills } = await supabase.from("staff").select("skills");
+  const skills = [...new Set((allSkills ?? []).flatMap((r) => r.skills))].sort((a, b) => a.localeCompare(b));
+  if (!skills.includes(f.skill) || /[{}",\\]/.test(f.skill)) f.skill = "";
   if (f.skill) query = query.contains("skills", [f.skill]);
   if (f.work_type) query = query.eq("work_type", f.work_type);
   if (f.status) query = query.eq("status", f.status);
   const fromRow = (f.page - 1) * PAGE_SIZE;
 
-  const [list, allSkills] = await Promise.all([
-    query.order("status").order("full_name").range(fromRow, fromRow + PAGE_SIZE - 1),
-    supabase.from("staff").select("skills"),
-  ]);
+  const list = await query.order("status").order("full_name").range(fromRow, fromRow + PAGE_SIZE - 1);
   const rows = list.data ?? [];
   const total = list.count ?? 0;
-  const skills = [...new Set((allSkills.data ?? []).flatMap((r) => r.skills))].sort((a, b) => a.localeCompare(b));
   const avatars = await avatarUrls(supabase, rows.map((r) => r.avatar_path));
   const filtered = !!(f.q || f.skill || f.work_type || f.status);
   const href = (page: number) => listHref("/admin/staff", { ...f, page: String(page) });

@@ -17,7 +17,8 @@ export const staffSchema = z.object({
   phone: zPhone,
   skills: z.string().transform((v) => [...new Set(v.split(",").map((s) => s.trim().replace(/\s+/g, " ")).filter(Boolean))])
     .refine((list) => list.length <= 20, "Up to 20 skills.")
-    .refine((list) => list.every((s) => s.length <= 40), "Each skill is limited to 40 characters."),
+    .refine((list) => list.every((s) => s.length <= 40), "Each skill is limited to 40 characters.")
+    .refine((list) => list.every((s) => !/[{}"\\]/.test(s)), "Skills can't contain { } \" or \\."),
   work_type: zEnum(WORK_TYPES.map((o) => o.value), "Choose full-time or freelance."),
   rate_type: zOptionalEnum(RATE_TYPES.map((o) => o.value), "Choose a rate type."),
   agreed_rate_paise: zRupees("Agreed rate"),

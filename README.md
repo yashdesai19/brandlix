@@ -12,6 +12,8 @@ The Brandlix website and its admin portal, in one **Next.js 16 + React 19 + Type
   the visitor's email app. Setup: **[docs/SETUP.md](docs/SETUP.md)**. Database: **[docs/DATABASE.md](docs/DATABASE.md)**.
 - **Phase 3 (people and work):** Staff & Freelancers, Clients, Projects (with a detail page showing tasks,
   files, approvals, meetings, payments and history) and Tasks (list and Kanban), per Management brief §3.1–3.4.
+- **Phase 4 (the rest of the portal):** Meetings & calendar, Files & approvals, Freelancer payments, Team
+  communication, Daily work reports and Performance reports, per brief §3.5–3.10. Every sidebar module is live.
 
 The original folders (`Brandlix-Master/01`–`06`) are reference material and are never edited.
 
@@ -146,8 +148,18 @@ Both use your installed Chrome. 3D runs on software WebGL (SwiftShader) there, w
 - **Deleting:** staff are deactivated, never deleted (their projects and payments stay). A client with projects,
   or a project with files or payment records, cannot be deleted.
 - **Files on tasks and projects** are shown read-only; uploading and approving arrives with Files & Approvals.
-- **`npm run e2e:admin`** now covers Phase 3 as well (81 checks).
+
+## Phase 4 notes
+- **Meetings:** agenda, week and month views; times are entered and shown in IST. Links (Google Meet etc.) are
+  pasted, not generated.
+- **Files:** the browser uploads straight to the private bucket with a signed upload URL made by a Server Action
+  (Server Actions accept only 1 MB). The server checks the stored object before recording the version. Up to
+  50 MB (the bucket limit; raise both on a paid plan); AI, PSD, CDR, PDF, PNG, JPG, ZIP. Downloads go through
+  `/admin/files/download/[versionId]`, which hands out a 60-second signed link. Reviewed files can't be deleted.
+- **Payments:** tracking only. Overpayment is refused by the database; balances are computed, never stored.
+- **Reports:** charts are plain SVG/HTML (no chart library), colours checked for colour-blind readers, each with
+  a table view. CSV exports: projects, workload, costs, payments ledger, inquiries.
+- **`npm run e2e:admin`** covers every module (183 checks).
 
 ## Next
-The remaining management modules (brief §3.5–3.10): meetings & calendar, files & approvals, payments, team
-communication, daily work reports and performance reports. They are listed in the sidebar as "Soon".
+Owner review of the portal, a hosted Supabase project (`npx supabase db push`), and the open items above.
