@@ -2,13 +2,12 @@
 import { SITE, mailHref } from "@/config/site";
 import { BRANDS, PROCESS, SERVICES, pad2 } from "@/data/home";
 import { PHILO_STAGE_SVG, PROCESS_STAGE_SVG } from "./artwork";
+import { LogoWordLetters } from "@/components/brand/Logo";
 
 /** 1×1 transparent placeholder; the real logo is painted once fonts have loaded (lib/home/init.ts). */
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
-const Wordmark = () => (
-  <><span>b</span><span>r</span><span>a</span><span>n</span><span>d</span><span>l</span><span>i</span><span>x</span><span className="dot">.</span></>
-);
+const Wordmark = LogoWordLetters;
 
 /** The six homepage chapters. Markup mirrors the approved index.html so the scroll choreography finds the same elements. */
 export function HomeContent() {
@@ -19,7 +18,7 @@ export function HomeContent() {
         <div className="top inner"><h1 id="h1" className="rv-in">We make brands <em>impossible</em> to ignore.</h1>
           <div className="meta rv-in"><p>Brandlix is a graphic design &amp; branding studio. Identity, packaging, print and social — designed as one system.</p><a href="/contact">Start a project</a></div></div>
         <div></div>
-        <div><div className="wm" aria-label="brandlix"><Wordmark /></div>
+        <div><div className="wm" aria-label="Brandlix"><Wordmark /></div>
           <div className="foot"><span>01 — Introduce</span><span>Scroll to see how a brand is built ↓</span></div></div>
         <div className="fb" data-fb="jars" data-p="lumora" aria-hidden="true"></div>
       </section>

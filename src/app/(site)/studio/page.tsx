@@ -62,7 +62,7 @@ export default function StudioPage() {
             <li className="rv"><small>01</small><h3>Brand identity</h3><p>Strategy, logo, palette, type and the rules that hold them together.</p><i style={{ background: "#161513" }} aria-hidden="true"></i></li>
             <li className="rv"><small>02</small><h3>Packaging</h3><p>Boxes, pouches, labels and print-ready dielines built for the shelf.</p><i style={{ background: "#D9643A" }} aria-hidden="true"></i></li>
             <li className="rv"><small>03</small><h3>Print &amp; stationery</h3><p>Cards, letterheads, brochures and catalogues with real paper in mind.</p><i style={{ background: "#EFEAE1", border: "1px solid #ccc" }} aria-hidden="true"></i></li>
-            <li className="rv"><small>04</small><h3>Social media</h3><p>Templates and campaign kits that keep a feed consistent week after week.</p><i style={{ background: "#FFC629" }} aria-hidden="true"></i></li>
+            <li className="rv"><small>04</small><h3>Social media</h3><p>Templates and campaign kits that keep a feed consistent week after week.</p><i style={{ background: "#ED711D" }} aria-hidden="true"></i></li>
             <li className="rv"><small>05</small><h3>Marketing &amp; creative</h3><p>Campaign ideas, posters, ads and outdoor built from one strong idea.</p><i style={{ background: "#2E3B33" }} aria-hidden="true"></i></li>
           </ul>
         </section>
