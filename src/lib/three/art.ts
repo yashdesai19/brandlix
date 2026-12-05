@@ -5,6 +5,8 @@
  */
 import * as THREE from "three";
 import { SITE } from "@/config/site";
+import { MARK_BOX, WORD_BOX } from "@/components/brand/geometry";
+import { LOGO_INK_D, LOGO_ORANGE_D } from "@/components/brand/paths";
 import type { ArtBrand } from "@/data/home";
 
 type Ctx = CanvasRenderingContext2D;
@@ -84,11 +86,10 @@ export function mark(g: Ctx, key: string, x: number, y: number, r: number, col: 
     g.lineWidth = r * .1;
     g.beginPath(); g.arc(x, y - r * .5, r * .2, 0, 7); g.stroke();
   } else if (key === "brandlix") {
-    fillPath(g, () => g.rect(x - r * .62, y - r * .75, r * .3, r * 1.5));
-    g.lineWidth = r * .3;
-    g.beginPath(); g.arc(x + r * .08, y + r * .3, r * .45 - r * .15, 0, 7); g.stroke();
-    g.fillStyle = "#FFC629";
-    fillPath(g, () => g.arc(x + r * .65, y - r * .6, r * .17, 0, 7));
+    // final Brandlix mark, centred on (x, y), 1.5r tall like the old "b"
+    const [, , mw, mh] = MARK_BOX;
+    g.restore(); g.save();
+    logo(g, MARK_BOX, x - (1.5 * r * mw / mh) / 2, y - .75 * r, 1.5 * r, col);
   }
   g.restore();
 }
@@ -208,11 +209,22 @@ export function screen(b: ArtBrand): THREE.CanvasTexture {
 }
 
 // --- Brandlix's own kit ---
+let LOGO_PATHS: [Path2D, Path2D] | null = null;
+/** Draws one region of the final Brandlix logo (MARK_BOX or WORD_BOX) with its top-left at (x, y), h tall. */
+function logo(g: Ctx, box: readonly [number, number, number, number], x: number, y: number, h: number, ink: string): void {
+  LOGO_PATHS ??= [new Path2D(LOGO_INK_D), new Path2D(LOGO_ORANGE_D)];
+  const [bx, by, bw, bh] = box, k = h / bh;
+  g.save();
+  g.translate(x, y); g.scale(k, k); g.translate(-bx, -by);
+  g.beginPath(); g.rect(bx, by, bw, bh); g.clip();
+  g.fillStyle = ink; g.fill(LOGO_PATHS[0], "evenodd");
+  g.fillStyle = "#ED711D"; g.fill(LOGO_PATHS[1], "evenodd");
+  g.restore();
+}
 export function bxCard(): THREE.CanvasTexture {
   return tex(700, 400, (g, w, h) => {
     g.fillStyle = "#161513"; g.fillRect(0, 0, w, h);
-    T(g, "brandlix", 60, 230, 96, "#EFEAE1", "Inter Tight Variable", 800, -4, "left");
-    g.fillStyle = "#FFC629"; g.beginPath(); g.arc(452, 222, 12, 0, 7); g.fill();
+    logo(g, WORD_BOX, 60, 230 - 69, 69, "#EFEAE1");
     T(g, "GRAPHIC DESIGN & BRANDING STUDIO", 64, 330, 17, "#9a958b", "Inter Variable", 600, 4, "left");
   });
 }
@@ -228,8 +240,7 @@ export function bxCardBack(): THREE.CanvasTexture {
 export function letterhead(): THREE.CanvasTexture {
   return tex(800, 1130, (g, w, h) => {
     g.fillStyle = "#FBF8F2"; g.fillRect(0, 0, w, h);
-    T(g, "brandlix", 70, 130, 48, "#161513", "Inter Tight Variable", 800, -2, "left");
-    g.fillStyle = "#FFC629"; g.beginPath(); g.arc(270, 124, 7, 0, 7); g.fill();
+    logo(g, WORD_BOX, 70, 130 - 35, 35, "#161513");
     T(g, "13 November 2026", 70, 260, 18, "#8A857B", "Inter Variable", 500, 0, "left");
     g.fillStyle = "rgba(22,21,19,.18)";
     for (let i = 0; i < 16; i++) g.fillRect(70, 330 + i * 34, i % 5 === 4 ? 360 : 660, 6);

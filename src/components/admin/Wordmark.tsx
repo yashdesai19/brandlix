@@ -1,10 +1,12 @@
+import { LogoMark, LogoWord } from "@/components/brand/Logo";
 import { cn } from "./ui";
 
-/** The Brandlix wordmark as built on the site: Inter Tight 800, tight tracking, yellow dot. */
+/** The Brandlix logo (mark + wordmark). "Brand" and the ring follow the text colour, so it works on ink and on ivory. */
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn("font-display text-[22px] font-extrabold leading-none tracking-[-0.05em]", className)}>
-      brandlix<i className="ml-0.5 inline-block size-1.5 rounded-full bg-signal align-baseline" />
+    <span className={cn("inline-flex items-center gap-1.5 text-[22px] leading-none [--bx-ink:currentColor]", className)} aria-label="Brandlix">
+      <LogoMark inline className="aspect-[316.3/333.3] h-[1.25em] w-auto" />
+      <LogoWord inline className="aspect-[999.5/196] h-[.78em] w-auto" />
     </span>
   );
 }

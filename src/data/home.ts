@@ -108,7 +108,7 @@ export const KETTLE: ArtBrand = {
 /** Brandlix's own kit (business card, letterhead, phone feed). */
 export const BX: ArtBrand = {
   key: "brandlix", name: "brandlix", full: "Brandlix", font: "Inter Tight Variable", fw: 800, ls: -3, up: false,
-  pal: ["#161513", "#FFC629", "#8A857B", "#EFEAE1"], cat: "Graphic design & branding",
+  pal: ["#161513", "#ED711D", "#8A857B", "#EFEAE1"], cat: "Graphic design & branding",
 };
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");

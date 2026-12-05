@@ -3,9 +3,10 @@
  * Colours come from CSS so the same logo works on ivory, on ink and inside the blend-mode nav:
  *   --bx-ink (default #1F1B20) for "Brand" and the B mark, --bx-acc (default the accent) for "lix" and the crescent.
  */
+import { MARK_BOX, WORD_BOX } from "./geometry";
 import { LOGO_INK_D, LOGO_ORANGE_D } from "./paths";
 
-const MARK_VB = "373.7 263 316.3 333.3";
+const MARK_VB = MARK_BOX.join(" ");
 /** Wordmark letters as x ranges of the source file; each boundary sits mid-gap, so the letters line up seamlessly. */
 const LETTERS: [string, number, number][] = [
   ["B", 40, 260], ["r", 260, 356], ["a", 356, 499], ["n", 499, 645.5],
@@ -27,15 +28,22 @@ export function BrandDefs() {
   );
 }
 
-const Use = () => <use href="#bx-logo" />;
+const Use = ({ inline }: { inline?: boolean }) =>
+  inline ? (
+    <>
+      <path fill="var(--bx-ink,#1F1B20)" fillRule="evenodd" d={LOGO_INK_D} />
+      <path fill="var(--bx-acc,#ED711D)" fillRule="evenodd" d={LOGO_ORANGE_D} />
+    </>
+  ) : <use href="#bx-logo" />;
 
-export function LogoMark({ className }: { className?: string }) {
-  return <svg className={className} viewBox={MARK_VB} aria-hidden="true" focusable="false"><Use /></svg>;
+/** `inline` draws the paths itself (for pages without <BrandDefs />, such as the admin). */
+export function LogoMark({ className, inline }: { className?: string; inline?: boolean }) {
+  return <svg className={className} viewBox={MARK_VB} aria-hidden="true" focusable="false"><Use inline={inline} /></svg>;
 }
 
 /** "Brandlix" as one SVG. */
-export function LogoWord({ className }: { className?: string }) {
-  return <svg className={className} viewBox={`40 ${WORD_Y} 999.5 ${WORD_H}`} aria-hidden="true" focusable="false"><Use /></svg>;
+export function LogoWord({ className, inline }: { className?: string; inline?: boolean }) {
+  return <svg className={className} viewBox={WORD_BOX.join(" ")} aria-hidden="true" focusable="false"><Use inline={inline} /></svg>;
 }
 
 /**
