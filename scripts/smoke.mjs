@@ -63,6 +63,8 @@ for (const [route, title] of [["/", "Brandlix — Graphic design & branding stud
   const o = await open(orig("index.html") + "?3d=1");
   await homeReady(o.page);
   await sleep(2500);
+  // the driver emits these on its own schedule: give the original a few more seconds before comparing
+  for (let i = 0; i < 11 && notes.length && !o.notes.length; i++) await sleep(500);
   check("driver notes are environmental: the original logs them too", !notes.length || o.notes.length > 0, `port ${notes.length}, original ${o.notes.length}`);
   await o.ctx.close();
 }
@@ -163,10 +165,14 @@ async function runBrief(url) {
   await page.fill("input[name=company]", "Kettle & Crumb <test>");
   await page.press("input[name=company]", "Enter"); // Enter in an input advances
   await sleep(300);
+  // Without Supabase the page is the approved one: #send is the mailto link and the copy box is shown.
+  // With Supabase ("online"), #send stores the brief; the same mailto is the "send it from your email
+  // app" link, and the copy box appears only if sending fails (covered by npm run e2e:admin).
   const s = await page.evaluate(() => ({
+    online: document.getElementById("send").tagName === "BUTTON",
     stepn: document.getElementById("stepn").textContent,
-    href: document.getElementById("send").getAttribute("href"),
-    copy: document.getElementById("fbtext").value,
+    href: document.getElementById("send").getAttribute("href") ?? document.querySelector("#sum ~ .fallback a[href^='mailto:']")?.getAttribute("href") ?? null,
+    copy: document.getElementById("fbtext")?.value ?? null,
     summary: [...document.querySelectorAll("#sum dd")].map((d) => d.textContent),
     focus: document.activeElement?.getAttribute("data-step"),
   }));
@@ -178,8 +184,9 @@ const bp = await runBrief(APP + "/contact");
 check("brief: step-1 validation message matches original", bp.err1 === bo.err1 && bp.err1 === "Choose at least one option.", bp.err1);
 check("brief: email validation message matches original", bp.err4 === bo.err4 && bp.err4 === "Please add a valid email.", bp.err4);
 check("brief: review step reached and focused", bp.stepn === "Review" && bp.focus === "5", `${bp.stepn} focus=${bp.focus}`);
-check("brief: mailto link identical to original", bp.href === bo.href, bp.href.slice(0, 120));
-check("brief: copy-text fallback identical to original", bp.copy === bo.copy);
+check(`brief: mailto link identical to original${bp.online ? " (online mode: the email-app link)" : ""}`, bp.href === bo.href, (bp.href ?? "missing").slice(0, 120));
+if (bp.online) console.log("SKIP  brief: copy-text fallback (online mode shows it only after a failed send; e2e:admin covers sending)");
+else check("brief: copy-text fallback identical to original", bp.copy === bo.copy);
 check("brief: summary identical to original (escaped, in on-screen order)", JSON.stringify(bp.summary) === JSON.stringify(bo.summary), bp.summary.join(" | "));
 
 // 9. toast: the original leaves a sliver of the toast visible after it hides
