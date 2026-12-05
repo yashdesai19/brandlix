@@ -1,0 +1,27 @@
+/* Ported verbatim from 01-APPROVED-WEBSITE/index.html (shared-nav subset added by build.py) (approved Brandlix design). Do not restyle: this is a port. */
+:root{--ease:cubic-bezier(.7,0,.2,1)} /* FIX: the approved homepage used var(--ease) here without defining it, so its menu, nav-hide and page-transition animations fell back to no transition. Same value as shell.css. */
+:focus-visible{outline:2px solid var(--y);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ink);color:var(--iv);padding:10px 14px;border-radius:6px}.skip:focus{top:12px}
+.nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:18px var(--pad);mix-blend-mode:difference;color:#fff;transition:transform .5s var(--ease)}.nav.hide{transform:translateY(-110%)}
+.logo{font:800 22px/1 var(--disp);letter-spacing:-.05em;text-decoration:none}.logo i{display:inline-block;width:6px;height:6px;background:var(--y);border-radius:50%;margin-left:2px}
+.nav nav{display:flex;gap:26px;align-items:center;font:500 13px var(--sans)}.nav nav a{text-decoration:none;position:relative;padding:6px 0}
+.nav nav a[aria-current=page]::after{content:"";position:absolute;left:50%;bottom:-4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#fff}
+.nav .soon{opacity:.5;cursor:default}.nav .soon small{font-size:9px;letter-spacing:.1em;margin-left:4px;text-transform:uppercase}
+.nav .cta-s{border:1px solid currentColor;padding:9px 16px!important;border-radius:99px}
+.menu-btn{display:none;font:600 13px var(--sans);gap:8px;align-items:center;min-height:44px}.menu-btn span{display:block;width:18px;height:1.5px;background:currentColor;box-shadow:0 5px 0 currentColor}
+/* mobile menu */
+.mm{position:fixed;inset:0;z-index:60;background:var(--ink);color:var(--iv);padding:18px var(--pad) 30px;display:flex;flex-direction:column;clip-path:inset(0 0 100% 0);transition:clip-path .6s var(--ease);visibility:hidden}.mm.open{clip-path:inset(0);visibility:visible}
+.mm-top{display:flex;justify-content:space-between;align-items:center}.mm-close{font:600 13px var(--sans);min-height:44px}
+.mm ol{margin-top:8vh;display:grid;gap:4px}.mm li a,.mm li span{display:flex;align-items:baseline;gap:14px;font:300 clamp(40px,12vw,64px)/1.05 var(--disp);letter-spacing:-.04em;text-decoration:none}.mm li small{font:600 11px var(--sans);color:var(--y);letter-spacing:.1em}.mm li .soonw{opacity:.4}.mm li .soonw em{font:600 10px var(--sans);letter-spacing:.12em;text-transform:uppercase;font-style:normal}
+.mm-foot{margin-top:auto;display:grid;gap:8px;font-size:14px;opacity:.75}.mm-foot a{text-decoration:none}
+.pt{position:fixed;inset:0;z-index:90;background:var(--ink);color:var(--iv);display:grid;place-items:center;transform:translateY(100%);pointer-events:none}
+.pt b{font:300 clamp(40px,8vw,120px)/1 var(--disp);letter-spacing:-.05em;opacity:0;transition:opacity .3s}.pt b em{font:italic 400 1em var(--ser)}
+.pt.cover{transform:none}.pt.cover b{opacity:1}.pt.go-in{transition:transform .5s var(--ease);transform:none}.pt.go-out{transition:transform .6s var(--ease) .15s;transform:translateY(-100%)}
+[data-cfg]:empty,[hidden]{display:none!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--ink);color:var(--iv);font:600 13px var(--sans);padding:12px 18px;border-radius:99px;z-index:80;transition:transform .4s var(--ease)}.toast.on{transform:translate(-50%,0)}
+.menu-btn,.mm-close{font:600 13px var(--sans);color:inherit;background:none;border:0;cursor:pointer}
+@media (max-width:899px){.nav nav{display:none!important}.menu-btn{display:inline-flex}}
+@media (prefers-reduced-motion:reduce){.mm{transition:none}}
+/* FIX (not in the approved build): the hidden toast sat at translate(-50%,140%), which left ~8px of it
+   visible at the bottom of the screen after its first use. Hide it fully off-screen instead. */
+.toast{transform:translate(-50%,calc(100% + 32px))}

@@ -1,0 +1,31 @@
+/* Ported verbatim from shell-studio-contact/studio.src.html (approved Brandlix design). Do not restyle: this is a port. */
+.hero{min-height:100svh;padding:140px var(--pad) 50px;display:grid;grid-template-rows:auto 1fr auto;gap:30px}
+.hero .sub{max-width:520px;font-size:clamp(16px,1.3vw,19px);color:var(--mut);align-self:end}
+.hero .meta{display:flex;justify-content:space-between;font:500 12px var(--sans);color:var(--mut);border-top:1px solid var(--line);padding-top:16px}
+/* manifesto */
+.mani{background:var(--ink);color:var(--iv);padding:18vh var(--pad)}.mani .lab,.mani .lab b{color:var(--iv)}
+.mani ol{margin-top:8vh;display:grid;gap:3vh}.mani li{display:grid;grid-template-columns:70px 1fr;gap:20px;align-items:baseline;opacity:.22;transition:opacity .6s}.mani li.on{opacity:1}
+.mani li small{font:600 12px var(--sans);color:var(--y);letter-spacing:.1em}.mani li p{font:300 clamp(30px,5vw,80px)/1.02 var(--disp);letter-spacing:-.045em}.mani li p em{font:italic 400 1em var(--ser)}
+.mani li span{display:block;font:400 15px/1.5 var(--sans);letter-spacing:0;opacity:.65;max-width:520px;margin-top:12px}
+/* about */
+.about{padding:20vh var(--pad);display:grid;grid-template-columns:1fr 1.3fr;gap:var(--pad)}
+.about .cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;color:#3b3833}.about .cols p+p{margin-top:14px}
+.pull{grid-column:1/-1;font:italic 400 clamp(26px,3.2vw,48px)/1.15 var(--ser);letter-spacing:-.02em;border-left:3px solid var(--y);padding-left:22px;margin-top:26px;max-width:24ch}
+/* studio visual */
+.still{padding:0 var(--pad) 18vh}.still figure{position:relative;border-radius:6px;overflow:hidden;background:#E7DFD1}
+.still svg{width:100%;height:auto}.still figcaption{display:flex;justify-content:space-between;gap:16px;margin-top:14px;font-size:13px;color:var(--mut)}
+.still .hl{transition:transform 1.6s var(--ease)}.still figure:not(.in) .hl{transform:translateY(30px)}
+.team-note{margin-top:46px;display:grid;grid-template-columns:1fr 1fr;gap:var(--pad);align-items:end;border-top:1px solid var(--line);padding-top:30px}.team-note h2{font:300 clamp(28px,3vw,44px)/1.05 var(--disp);letter-spacing:-.04em}.team-note p{color:var(--mut);max-width:440px}
+/* disciplines index */
+.disc{padding:18vh var(--pad);border-top:1px solid var(--line)}.disc ul{margin-top:6vh}
+.disc li{display:grid;grid-template-columns:70px 1fr 1fr 120px;gap:20px;align-items:center;padding:22px 0;border-top:1px solid var(--line);position:relative}
+.disc li:last-child{border-bottom:1px solid var(--line)}.disc li small{font:600 12px var(--sans);color:var(--mut)}
+.disc li h3{font:300 clamp(26px,3.4vw,52px)/1 var(--disp);letter-spacing:-.04em;transition:transform .5s var(--ease)}.disc li p{color:var(--mut);font-size:14px}
+.disc li i{justify-self:end;width:96px;height:64px;border-radius:4px;transform:scale(.6);opacity:0;transition:.5s var(--ease)}
+.disc li:hover h3{transform:translateX(10px)}.disc li:hover i{transform:none;opacity:1}
+/* how we work */
+.how{padding:18vh var(--pad);background:var(--iv2)}.how ol{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--pad);margin-top:8vh}
+.how li{border-top:1px solid var(--ink);padding-top:20px}.how li small{font:600 12px var(--sans);color:var(--mut)}.how li h3{font:500 22px/1.2 var(--sans);margin:30px 0 12px}.how li p{color:#45413b;font-size:15px}
+@media (max-width:899px){.about{grid-template-columns:1fr}.about .cols{grid-template-columns:1fr}.team-note{grid-template-columns:1fr}
+ .disc li{grid-template-columns:44px 1fr}.disc li p{grid-column:2}.disc li i{display:none}.how ol{grid-template-columns:1fr}.mani li{grid-template-columns:40px 1fr;gap:12px}
+ .still figcaption{flex-direction:column}}

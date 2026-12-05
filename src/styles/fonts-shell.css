@@ -1,0 +1,5 @@
+/* Studio / Contact fonts: same files and settings as the approved studio.html and contact.html (font-display:swap). */
+@font-face{font-family:"Inter Variable";src:url("/fonts/inter.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter Tight Variable";src:url("/fonts/intertight.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces Variable";src:url("/fonts/fraunces.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces Variable";src:url("/fonts/fraunces-i.woff2") format("woff2");font-weight:100 900;font-style:italic;font-display:swap}

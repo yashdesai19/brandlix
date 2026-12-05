@@ -1,0 +1,30 @@
+/* Admin portal styles (Tailwind v4). Loaded only by the (admin) root layout, never by the public site.
+   Brief §8: dark charcoal navigation, white/off-white workspace, Brandlix yellow for actions and highlights. */
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #161513;
+  --color-ink-soft: #23221f;
+  --color-ink-line: rgb(244 239 230 / 0.1);
+  --color-ivory: #f4efe6;
+  --color-ivory-deep: #eae3d6;
+  --color-paper: #fbf9f5;
+  --color-signal: #ffc629;
+  --color-muted: #6f6a61;
+  --color-stone: #8a857b;
+  --color-line: rgb(22 21 19 / 0.1);
+  --color-success: #2e7d4f;
+  --color-warning: #a8670d;
+  --color-danger: #b2401f;
+  --color-info: #2f5d8a;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Tight Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, serif;
+}
+
+@layer base {
+  html { background: var(--color-paper); }
+  body { color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: var(--color-signal); color: var(--color-ink); }
+}

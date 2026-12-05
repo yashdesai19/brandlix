@@ -1,0 +1,4 @@
+<h2>Reset your Brandlix admin password</h2>
+<p>Someone (hopefully you) asked to reset the password for {{ .Email }}.</p>
+<p><a href="{{ .SiteURL }}/admin/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/admin/reset-password">Choose a new password</a></p>
+<p>If you didn't ask for this, you can ignore this email. The link expires in one hour.</p>

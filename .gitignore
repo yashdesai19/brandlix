@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*.local
+parity-report/
+smoke-report/
+npm-debug.log*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+e2e-report/
