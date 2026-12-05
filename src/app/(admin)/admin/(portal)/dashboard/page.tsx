@@ -59,7 +59,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Link>
       ))}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
         {stats.map((s) => {
           const body = (
             <>
@@ -78,7 +78,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         })}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.25fr_1fr] [&>*]:min-w-0">
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[1.25fr_1fr] [&>*]:min-w-0">
         <div className="grid content-start gap-6">
           <Card>
             <CardHeader title="Meetings" description={`Today (${formatShortDate(today)}) and the next 7 days${laterMeetings.length ? ` · ${laterMeetings.length} later this week` : ""}`}

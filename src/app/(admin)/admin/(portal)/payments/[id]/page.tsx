@@ -2,9 +2,8 @@ import { Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ActivityCard, BackLink, DangerZone, DetailList } from "@/components/admin/common";
+import { ActivityCard, BackLink, DangerZone, DetailList, InlineDelete } from "@/components/admin/common";
 import { optionFor, RATE_TYPES } from "@/components/admin/status";
-import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Alert, Badge, buttonStyles, Card, CardHeader, PageHeader } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { isUuid } from "@/lib/admin/forms";
@@ -59,7 +58,7 @@ export default async function WorkEntryPage({ params, searchParams }: { params: 
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
         <div className="grid content-start gap-6">
           <Card>
             <CardHeader title="Payments" description="Advances, partial and final payments, oldest first" />
@@ -72,12 +71,7 @@ export default async function WorkEntryPage({ params, searchParams }: { params: 
                       <span className="block font-semibold tabular-nums">{formatINR(p.amount_paise)}</span>
                       <span className="block text-xs text-muted">{methodLabel(p.method)}{p.reference ? ` · ${p.reference}` : ""}{p.notes ? ` · ${p.notes}` : ""}{i === 0 && payouts.length > 1 ? " · first payment" : ""}</span>
                     </span>
-                    <form action={deletePayout} className="flex items-center gap-2">
-                      <input type="hidden" name="id" value={p.id} />
-                      <input type="hidden" name="work_entry_id" value={id} />
-                      <label className="flex items-center gap-1.5 text-xs text-muted"><input type="checkbox" name="confirm" value="yes" required className="size-3.5" /> Remove</label>
-                      <SubmitButton variant="ghost" size="sm" pendingLabel="…" className="h-8 px-3 text-xs">Confirm</SubmitButton>
-                    </form>
+                    <InlineDelete action={deletePayout} fields={{ id: p.id, work_entry_id: id }} confirmLabel="Remove payment" />
                   </li>
                 ))}
               </ul>

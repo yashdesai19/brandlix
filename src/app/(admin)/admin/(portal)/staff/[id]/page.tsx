@@ -69,7 +69,7 @@ export default async function StaffDetailPage({ params, searchParams }: { params
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           ["Open tasks", String(openTasks.length)],
           ["Completed tasks", String(doneTasks.length)],
@@ -83,7 +83,7 @@ export default async function StaffDetailPage({ params, searchParams }: { params
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
         <div className="grid content-start gap-6">
           <Card>
             <CardHeader title="Assigned projects" />

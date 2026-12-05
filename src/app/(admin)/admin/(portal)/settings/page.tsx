@@ -10,7 +10,7 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader eyebrow="System" title="Settings" description={`Signed in as ${admin.email} · Admin`} />
-      <div className="grid max-w-4xl gap-6 lg:grid-cols-2">
+      <div className="grid max-w-4xl items-start gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader title="Profile" />
           <div className="p-5"><NameForm name={admin.fullName} /></div>

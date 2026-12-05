@@ -39,7 +39,7 @@ export default async function InquiryPage({ params }: { params: Promise<{ id: st
         title={q.name} description={`Received ${formatDateTime(q.created_at)} (${timeAgo(q.created_at)})`}
         actions={<a href={`mailto:${q.email}?subject=${replySubject}`} className={buttonStyles({ variant: "signal" })}><Mail aria-hidden className="size-4" /> Reply by email</a>} />
 
-      <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
+      <div className="grid items-start gap-6 xl:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
         <div className="grid content-start gap-6">
           <Card>
             <CardHeader title="Brief" />

@@ -61,7 +61,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
         eyebrow={<span className="flex flex-wrap items-center gap-2">Task <Badge tone={st.tone}>{st.label}</Badge><Badge tone={optionFor(TASK_PRIORITIES, t.priority).tone}>{optionFor(TASK_PRIORITIES, t.priority).label}</Badge>{late && <Badge tone="danger">Overdue</Badge>}</span>}
         title={t.title} />
 
-      <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
+      <div className="grid items-start gap-6 xl:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
         <Card>
           <CardHeader title="Edit task" />
           <div className="p-5">

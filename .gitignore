@@ -11,3 +11,4 @@ npm-debug.log*
 supabase/.temp/
 supabase/.branches/
 e2e-report/
+ui-review/

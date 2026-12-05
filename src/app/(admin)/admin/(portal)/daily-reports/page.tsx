@@ -115,7 +115,7 @@ export default async function DailyReportsPage({ searchParams }: { searchParams:
           </div>
         </Card>
       ) : (
-        <div className="grid gap-6 xl:grid-cols-[1fr_300px] [&>*]:min-w-0">
+        <div className="grid items-start gap-6 xl:grid-cols-[1fr_300px] [&>*]:min-w-0">
           <div className="grid content-start gap-4">
             {[...byDay.entries()].map(([day, list]) => (
               <Card key={day} data-day={day}>

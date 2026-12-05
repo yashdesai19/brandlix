@@ -50,7 +50,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       </form>
 
       <h2 className="mb-3 font-display text-xl font-semibold tracking-tight">Projects</h2>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
         <StatTile label="New" value={String(r.projects.byStatus.new)} note="Not started yet" testId="projects-new" />
         <StatTile label="Active" value={String(active)} note="In progress, review or approved" testId="projects-active" />
         <StatTile label="Completed" value={String(r.projects.byStatus.completed)} note={`${r.projects.completed} in this period`} testId="projects-completed" />
@@ -58,7 +58,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <StatTile label="Overdue" value={String(r.projects.overdue)} note="Past deadline, not completed" tone={r.projects.overdue ? "danger" : undefined} testId="projects-overdue" />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
         <Card>
           <CardHeader title="Monthly trend" description="Projects started and completed, per month" />
           <div className="p-5">
@@ -88,7 +88,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       </div>
 
       <h2 className="mb-3 mt-10 font-display text-xl font-semibold tracking-tight">People</h2>
-      <div className="grid gap-6 2xl:grid-cols-[1fr_1.6fr] [&>*]:min-w-0">
+      <div className="grid items-start gap-6 2xl:grid-cols-[1fr_1.6fr] [&>*]:min-w-0">
         <Card>
           <CardHeader title="Workload" description="Open tasks per person, today" />
           <div className="p-5">

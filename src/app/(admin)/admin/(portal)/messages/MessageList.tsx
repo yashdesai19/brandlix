@@ -1,7 +1,6 @@
 import { Megaphone, Pin } from "lucide-react";
 import Link from "next/link";
-import { Avatar } from "@/components/admin/common";
-import { SubmitButton } from "@/components/admin/SubmitButton";
+import { Avatar, InlineDelete } from "@/components/admin/common";
 import { Badge, cn } from "@/components/admin/ui";
 import { formatDateTime } from "@/lib/format";
 import { deleteMessage, togglePin } from "./actions";
@@ -42,19 +41,15 @@ export function MessageList({ messages, showContext = true, empty = "Nothing her
                 </p>
               )}
               <p className="mt-1.5 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{m.body}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+              <div className="mt-1.5 -ml-2 flex flex-wrap items-start gap-1 text-xs">
                 {m.kind === "announcement" && (
                   <form action={togglePin}>
                     <input type="hidden" name="id" value={m.id} />
                     <input type="hidden" name="pinned" value={m.pinned ? "no" : "yes"} />
-                    <button className="font-semibold text-muted hover:text-ink">{m.pinned ? "Unpin" : "Pin"}</button>
+                    <button className="rounded-full px-2 py-1 font-semibold text-muted transition hover:bg-paper hover:text-ink">{m.pinned ? "Unpin" : "Pin"}</button>
                   </form>
                 )}
-                <form action={deleteMessage} className="flex items-center gap-1.5">
-                  <input type="hidden" name="id" value={m.id} />
-                  <label className="flex items-center gap-1 text-muted"><input type="checkbox" name="confirm" value="yes" required className="size-3.5" /> Delete</label>
-                  <SubmitButton variant="ghost" size="sm" pendingLabel="…" className="h-7 px-2.5 text-xs">Confirm</SubmitButton>
-                </form>
+                <InlineDelete action={deleteMessage} fields={{ id: m.id }} label="Delete" confirmLabel="Delete message" />
               </div>
             </div>
           </li>

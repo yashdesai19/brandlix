@@ -45,7 +45,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
           </>
         } />
 
-      <div className="grid gap-6 xl:grid-cols-[1.3fr_1fr] [&>*]:min-w-0">
+      <div className="grid items-start gap-6 xl:grid-cols-[1.3fr_1fr] [&>*]:min-w-0">
         <div className="grid content-start gap-6">
           <Card>
             <CardHeader title="Details" />

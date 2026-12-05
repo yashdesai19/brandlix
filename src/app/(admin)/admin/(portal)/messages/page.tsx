@@ -40,13 +40,13 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
       <PageHeader eyebrow="Operations" title="Team Communication"
         description="Internal notes, announcements and task comments, with who wrote them and when. Admin-only in version 1." />
 
-      <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr] [&>*]:min-w-0">
+      <FilterBar clearHref="/admin/messages" active={filtered}>
+        <FilterSearch value={f.q} placeholder="Search messages" />
+        <FilterSelect name="kind" label="Type" value={f.kind ?? ""} options={KINDS} />
+        <FilterSelect name="project" label="Project" value={f.project ?? ""} options={projects.map((p) => ({ value: p.id, label: `${p.code} · ${p.name}` }))} />
+      </FilterBar>
+      <div className="grid items-start gap-6 xl:grid-cols-[1.5fr_1fr] [&>*]:min-w-0">
         <div className="grid content-start gap-4">
-          <FilterBar clearHref="/admin/messages" active={filtered}>
-            <FilterSearch value={f.q} placeholder="Search messages" />
-            <FilterSelect name="kind" label="Type" value={f.kind ?? ""} options={KINDS} />
-            <FilterSelect name="project" label="Project" value={f.project ?? ""} options={projects.map((p) => ({ value: p.id, label: `${p.code} · ${p.name}` }))} />
-          </FilterBar>
           <Card>
             <CardHeader title="History" description={`${total} message${total === 1 ? "" : "s"}${filtered ? " match" : ""}`} />
             <MessageList messages={(data ?? []) as unknown as MessageRow[]} empty={filtered ? "No messages match." : "No messages yet. Post the first note."} />

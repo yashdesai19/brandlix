@@ -83,11 +83,11 @@ export function TableHead({ columns }: { columns: string[] }) {
 /** Two-column definition list for detail pages. Empty values show a dash. */
 export function DetailList({ items }: { items: [string, ReactNode][] }) {
   return (
-    <dl className="grid gap-x-6 gap-y-4 px-5 py-5 sm:grid-cols-[150px_1fr]">
+    <dl className="grid gap-x-5 gap-y-3.5 px-5 py-5 sm:grid-cols-[112px_1fr]">
       {items.map(([k, v]) => (
         <div key={k} className="contents">
-          <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">{k}</dt>
-          <dd className="min-w-0 break-words">{v === null || v === undefined || v === "" ? <span className="text-stone">—</span> : v}</dd>
+          <dt className="pt-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{k}</dt>
+          <dd className="min-w-0 break-words text-[15px]">{v === null || v === undefined || v === "" || v === false ? <span className="text-stone">—</span> : v}</dd>
         </div>
       ))}
     </dl>
@@ -154,5 +154,21 @@ export function DangerZone({ action, id, noun, blocked, children }: { action: (f
         )}
       </div>
     </Card>
+  );
+}
+
+/** A small "Remove" link that opens a confirm-and-delete control (for rows inside lists). */
+export function InlineDelete({ action, fields, label = "Remove", confirmLabel = "Delete" }: {
+  action: (fd: FormData) => Promise<void>; fields: Record<string, string>; label?: string; confirmLabel?: string;
+}) {
+  return (
+    <details className="group text-xs" data-inline-delete>
+      <summary className="inline-flex cursor-pointer list-none items-center rounded-full px-2 py-1 font-semibold text-muted transition hover:bg-danger/10 hover:text-danger group-open:text-danger [&::-webkit-details-marker]:hidden">{label}</summary>
+      <form action={action} className="mt-1.5 flex flex-wrap items-center gap-2 rounded-lg bg-danger/5 px-2.5 py-2">
+        {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+        <label className="flex items-center gap-1.5 text-muted"><input type="checkbox" name="confirm" value="yes" required className="size-3.5 accent-[#b2401f]" /> I&apos;m sure</label>
+        <SubmitButton variant="danger" size="sm" pendingLabel="…" className="h-7 px-3 text-xs">{confirmLabel}</SubmitButton>
+      </form>
+    </details>
   );
 }

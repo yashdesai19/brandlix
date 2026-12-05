@@ -41,7 +41,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
           </>
         } />
 
-      <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
+      <div className="grid items-start gap-6 xl:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
         <Card>
           <CardHeader title="Projects" description={`${list.length} in total`} />
           {list.length ? (

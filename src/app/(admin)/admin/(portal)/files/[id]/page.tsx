@@ -67,7 +67,7 @@ export default async function FilePage({ params, searchParams }: { params: Promi
         description={`${asset.project!.code} · ${asset.project!.name}${asset.task ? ` · ${asset.task.title}` : ""}`}
         actions={selected && <a href={`/admin/files/download/${selected.id}`} className={buttonStyles({ variant: "outline", size: "sm" })}><Download aria-hidden className="size-4" /> Download v{selected.version}</a>} />
 
-      <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr] [&>*]:min-w-0">
+      <div className="grid items-start gap-6 xl:grid-cols-[1.5fr_1fr] [&>*]:min-w-0">
         <div className="grid content-start gap-6">
           <Card>
             <CardHeader title={selected ? `v${selected.version} · ${selected.original_name}` : "No upload yet"}

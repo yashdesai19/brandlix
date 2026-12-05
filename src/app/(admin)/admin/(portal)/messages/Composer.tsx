@@ -36,7 +36,7 @@ export function Composer({ taskId, projectId, projects, placeholder = "Write a n
           </label>
           <label className="grid gap-1 text-xs font-semibold text-muted">Project
             <Select name="project_id" id="message_project" defaultValue={value("project_id")} className="h-10">
-              <option value="">General (no project)</option>
+              <option value="">No project</option>
               {projects.map((p) => <option key={p.id} value={p.id}>{p.code} · {p.name}</option>)}
             </Select>
           </label>

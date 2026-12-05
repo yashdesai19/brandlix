@@ -41,7 +41,7 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
 /** Label + control + optional hint/error, stacked. */
 export function Field({ label, hint, error, children, htmlFor }: { label: string; hint?: string; error?: string; children: ReactNode; htmlFor?: string }) {
   return (
-    <div className="grid gap-1.5">
+    <div className="grid content-start gap-1.5">
       <label htmlFor={htmlFor} className="text-[13px] font-semibold text-ink">{label}</label>
       {children}
       {error ? <p className="text-[13px] text-danger">{error}</p> : hint ? <p className="text-[13px] text-muted">{hint}</p> : null}
@@ -55,12 +55,12 @@ export function Card({ className, ...props }: ComponentProps<"section">) {
 
 export function CardHeader({ title, action, description }: { title: string; action?: ReactNode; description?: string }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+    <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
       <div>
         <h2 className="font-display text-[17px] font-semibold tracking-tight">{title}</h2>
         {description && <p className="mt-0.5 text-[13px] text-muted">{description}</p>}
       </div>
-      {action}
+      {action && <div className="flex shrink-0 items-center gap-1.5 [&>a]:inline-flex [&>a]:items-center [&>a]:gap-1.5 [&>a]:rounded-full [&>a]:px-3 [&>a]:py-1.5 [&>a]:text-[13px] [&>a]:font-semibold [&>a]:ring-1 [&>a]:ring-line [&>a]:transition [&>a:hover]:bg-paper [&>a:hover]:ring-ink [&>a]:no-underline">{action}</div>}
     </div>
   );
 }
@@ -86,7 +86,7 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: st
       <div>
         {eyebrow && <div className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">{eyebrow}</div>}
         <h1 className="font-display text-3xl font-light tracking-[-0.03em] md:text-[40px] md:leading-[1.05]">{title}</h1>
-        {description && <p className="mt-2 max-w-2xl text-[15px] text-muted">{description}</p>}
+        {description && <p className="mt-2 max-w-3xl text-[15px] text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -95,9 +95,9 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: st
 
 export function EmptyState({ title, children, icon }: { title: string; children?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="grid place-items-center px-6 py-12 text-center">
-      {icon && <div className="mb-3 grid size-11 place-items-center rounded-full bg-ivory text-muted [&_svg]:size-5">{icon}</div>}
-      <p className="font-display text-lg font-semibold tracking-tight">{title}</p>
+    <div className="grid place-items-center px-6 py-8 text-center">
+      {icon && <div className="mb-2.5 grid size-10 place-items-center rounded-full bg-ivory text-muted [&_svg]:size-5">{icon}</div>}
+      <p className="font-display text-base font-semibold tracking-tight">{title}</p>
       {children && <div className="mt-1 max-w-sm text-sm text-muted">{children}</div>}
     </div>
   );

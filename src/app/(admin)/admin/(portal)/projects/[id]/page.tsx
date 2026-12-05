@@ -84,7 +84,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           </>
         } />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {[
           ["Tasks done", taskList.length ? `${done} / ${taskList.length}` : "—", overdueTasks ? `${overdueTasks} overdue` : "None overdue"],
           ["Deadline", p.deadline ? formatShortDate(p.deadline) : "—", p.start_date ? `Started ${formatShortDate(p.start_date)}` : "No start date"],
@@ -99,7 +99,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.5fr_1fr] [&>*]:min-w-0">
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[1.5fr_1fr] [&>*]:min-w-0">
         <div className="grid content-start gap-6">
           <Card>
             <CardHeader title="Tasks" description={`${taskList.length - done} open · ${done} completed`}

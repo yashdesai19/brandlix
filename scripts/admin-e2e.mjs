@@ -574,8 +574,10 @@ try {
 
   // remove a payment recorded by mistake; editing can't go below what's been paid
   await page.goto(`${APP}/admin/payments/${entryId}`);
-  await page.locator("main li").first().locator("input[name=confirm]").check();
-  await Promise.all([page.waitForURL("**?notice=payment-deleted"), page.locator("main li").first().locator("button:has-text('Confirm')").click()]);
+  const payRow = page.locator("main li").first();
+  await payRow.locator("summary:has-text('Remove')").click();
+  await payRow.locator("input[name=confirm]").check();
+  await Promise.all([page.waitForURL("**?notice=payment-deleted"), payRow.locator("button:has-text('Remove payment')").click()]);
   const bal2 = (await sb.from("work_entry_balances").select("paid_paise, payment_status").eq("id", entryId).single()).data;
   check("payments: removing a payment updates the balance and status", bal2.paid_paise === 1300000 && bal2.payment_status === "partially_paid");
   await page.goto(`${APP}/admin/payments/${entryId}/edit`);
@@ -638,8 +640,9 @@ try {
   await page.waitForFunction((id) => !document.querySelector(`li[data-message='${id}'] button`)?.textContent?.includes("Unpin"), ann.id, { timeout: 10000 }).catch(() => {});
   check("messages: unpin", !(await sb.from("messages").select("pinned").eq("id", ann.id).single()).data.pinned);
   const annLi = page.locator(`li[data-message='${ann.id}']`).first();
+  await annLi.locator("summary:has-text('Delete')").click();
   await annLi.locator("input[name=confirm]").check();
-  await annLi.locator("button:has-text('Confirm')").click();
+  await annLi.locator("button:has-text('Delete message')").click();
   for (let i = 0; i < 20 && (await sb.from("messages").select("id").eq("id", ann.id).maybeSingle()).data; i++) await sleep(250);
   check("messages: delete", !(await sb.from("messages").select("id").eq("id", ann.id).maybeSingle()).data);
 
