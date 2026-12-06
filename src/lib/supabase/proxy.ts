@@ -45,7 +45,10 @@ export async function updateSession(request: NextRequest) {
     return res;
   };
 
-  if (!signedIn && !isPublicPath(pathname)) {
+  // A Server Action call (form submit) is not redirected here: a redirect response would leave the
+  // form hanging. The action's own requireAdmin() answers with a redirect React understands.
+  const isServerAction = request.method === "POST" && request.headers.has("next-action");
+  if (!signedIn && !isPublicPath(pathname) && !isServerAction) {
     const back = pathname === "/admin" || pathname === "/admin/dashboard" ? "" : `?next=${encodeURIComponent(pathname + search)}`;
     return redirectTo(`/admin/login${back}`);
   }

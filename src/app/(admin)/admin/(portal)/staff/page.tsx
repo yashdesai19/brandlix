@@ -1,7 +1,7 @@
 import { Plus, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Avatar, FilterBar, FilterSearch, FilterSelect, listHref, Pagination, tdClass, TableHead } from "@/components/admin/common";
+import { Avatar, FilterBar, FilterSearch, FilterSelect, listHref, Pagination, redirectIfPastEnd, tdClass, TableHead } from "@/components/admin/common";
 import { isOption, optionFor, RATE_TYPES, RECORD_STATUSES, WORK_TYPES } from "@/components/admin/status";
 import { Badge, buttonStyles, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -40,6 +40,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   const fromRow = (f.page - 1) * PAGE_SIZE;
 
   const list = await query.order("status").order("full_name").range(fromRow, fromRow + PAGE_SIZE - 1);
+  redirectIfPastEnd(list.error, listHref("/admin/staff", { ...f, page: undefined }));
   const rows = list.data ?? [];
   const total = list.count ?? 0;
   const avatars = await avatarUrls(supabase, rows.map((r) => r.avatar_path));

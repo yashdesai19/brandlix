@@ -1,7 +1,7 @@
 import { Building2, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FilterBar, FilterSearch, listHref, Pagination, tdClass, TableHead } from "@/components/admin/common";
+import { FilterBar, FilterSearch, listHref, Pagination, redirectIfPastEnd, tdClass, TableHead } from "@/components/admin/common";
 import { Alert, buttonStyles, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { cleanSearch, parsePage } from "@/lib/admin/forms";
@@ -21,7 +21,8 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
   let query = supabase.from("clients").select("id, company_name, contact_person, email, phone, created_at, projects(status)", { count: "exact" });
   if (f.q) query = query.or(`company_name.ilike.%${f.q}%,contact_person.ilike.%${f.q}%,email.ilike.%${f.q}%`);
   const fromRow = (f.page - 1) * PAGE_SIZE;
-  const { data, count } = await query.order("company_name").range(fromRow, fromRow + PAGE_SIZE - 1);
+  const { data, count, error } = await query.order("company_name").range(fromRow, fromRow + PAGE_SIZE - 1);
+  redirectIfPastEnd(error, listHref("/admin/clients", { q: f.q }));
   const rows = data ?? [];
   const total = count ?? 0;
 

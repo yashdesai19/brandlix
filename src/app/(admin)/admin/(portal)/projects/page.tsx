@@ -1,7 +1,7 @@
 import { FolderKanban, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FilterBar, FilterSearch, FilterSelect, listHref, Pagination, PeopleList, tdClass, TableHead } from "@/components/admin/common";
+import { FilterBar, FilterSearch, FilterSelect, listHref, Pagination, redirectIfPastEnd, PeopleList, tdClass, TableHead } from "@/components/admin/common";
 import { isOption, optionFor, PROJECT_CATEGORIES, PROJECT_STATUSES } from "@/components/admin/status";
 import { Alert, Badge, buttonStyles, Card, cn, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -37,10 +37,11 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   if (f.due) query = query.lt("deadline", today).neq("status", "completed");
   const fromRow = (f.page - 1) * PAGE_SIZE;
 
-  const [{ data, count }, { data: clients }] = await Promise.all([
+  const [{ data, count, error }, { data: clients }] = await Promise.all([
     query.order("created_at", { ascending: false }).range(fromRow, fromRow + PAGE_SIZE - 1),
     supabase.from("clients").select("id, company_name").order("company_name"),
   ]);
+  redirectIfPastEnd(error, listHref("/admin/projects", { q: f.q, status: f.status, category: f.category, client: f.client, due: f.due }));
   const rows = data ?? [];
   const total = count ?? 0;
   const filtered = !!(f.q || f.status || f.category || f.client || f.due);

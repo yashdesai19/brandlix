@@ -1,7 +1,7 @@
 import { Download, Plus, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FilterBar, FilterSearch, FilterSelect, listHref, Pagination, tdClass, TableHead } from "@/components/admin/common";
+import { FilterBar, FilterSearch, FilterSelect, listHref, Pagination, redirectIfPastEnd, tdClass, TableHead } from "@/components/admin/common";
 import { optionFor, RATE_TYPES } from "@/components/admin/status";
 import { Alert, Badge, buttonStyles, Card, CardHeader, cn, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -27,6 +27,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
     projectOptions(supabase),
     supabase.from("staff_payment_summary").select("staff_id, full_name, work_type, gross_paise, paid_paise, balance_paise").gt("gross_paise", 0).order("balance_paise", { ascending: false }).limit(12),
   ]);
+  redirectIfPastEnd(list.error, listHref("/admin/payments", { staff: f.staff, project: f.project, status: f.status, from: f.from, to: f.to, q: f.q }));
   const rows = (list.data ?? []) as unknown as EntryRow[];
   const total = list.count ?? 0;
   const sums = ((totals.data ?? []) as unknown as Pick<EntryRow, "gross_paise" | "paid_paise" | "balance_paise" | "staff_id">[])

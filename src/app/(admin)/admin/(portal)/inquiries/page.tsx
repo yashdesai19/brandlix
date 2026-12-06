@@ -1,6 +1,7 @@
 import { Download, Inbox, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { INQUIRY_STATUSES, inquiryStatus } from "@/components/admin/status";
 import { Badge, buttonStyles, Card, cn, EmptyState, Input, PageHeader } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -39,6 +40,7 @@ export default async function InquiriesPage({ searchParams }: { searchParams: Pr
     const s = p.toString();
     return `/admin/inquiries${s ? `?${s}` : ""}`;
   };
+  if ((f.page > pages && total > 0) || list.error?.code === "PGRST103") redirect(href({ page: 1 }));
   const exportHref = `/admin/inquiries/export${href({ page: 1 }).replace("/admin/inquiries", "")}`;
 
   return (

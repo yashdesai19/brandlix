@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { formatDateTime } from "@/lib/format";
 import { SubmitButton } from "./SubmitButton";
@@ -25,6 +26,9 @@ export function listHref(base: string, current: Record<string, string | number |
 }
 
 export function Pagination({ page, pages, total, noun, href }: { page: number; pages: number; total: number; noun: string; href: (page: number) => string }) {
+  // a page number past the end (old link, records deleted since) goes to the last page instead of
+  // an empty list that looks like there are no records at all
+  if (page > pages && total > 0) redirect(href(pages));
   if (pages <= 1) return null;
   return (
     <nav aria-label="Pages" className="mt-4 flex items-center justify-between text-sm text-muted">
@@ -171,4 +175,12 @@ export function InlineDelete({ action, fields, label = "Remove", confirmLabel = 
       </form>
     </details>
   );
+}
+
+/**
+ * A list query for a page past the end fails with PostgREST's "range not satisfiable" (PGRST103) and no
+ * count. Send the visitor to the first page instead of showing "no records yet".
+ */
+export function redirectIfPastEnd(error: { code?: string } | null | undefined, firstPageHref: string) {
+  if (error?.code === "PGRST103") redirect(firstPageHref);
 }

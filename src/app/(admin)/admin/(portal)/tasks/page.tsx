@@ -1,7 +1,7 @@
 import { KanbanSquare, List, ListChecks, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FilterBar, FilterSearch, FilterSelect, listHref, Pagination, PeopleList, tdClass, TableHead } from "@/components/admin/common";
+import { FilterBar, FilterSearch, FilterSelect, listHref, Pagination, redirectIfPastEnd, PeopleList, tdClass, TableHead } from "@/components/admin/common";
 import { optionFor, TASK_PRIORITIES, TASK_STATUSES } from "@/components/admin/status";
 import { Alert, Badge, buttonStyles, Card, cn, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -33,6 +33,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   const total = list.count ?? rows.length;
 
   const base: Record<string, string | number | undefined> = { view: kanban ? "kanban" : undefined, q: f.q, project: f.project, assignee: f.assignee, status: kanban ? undefined : f.status, priority: f.priority, due: f.due };
+  if (!kanban) redirectIfPastEnd(list.error, listHref("/admin/tasks", base));
   const filtered = !!(f.q || f.project || f.assignee || (!kanban && f.status) || f.priority || f.due);
   const switchHref = (view: TaskFilters["view"]) => listHref("/admin/tasks", { ...base, view: view === "kanban" ? "kanban" : undefined, status: view === "kanban" ? undefined : f.status });
   const newHref = f.project ? `/admin/tasks/new?project=${f.project}` : "/admin/tasks/new";

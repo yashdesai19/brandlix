@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FilterBar, FilterSearch, FilterSelect, listHref, Pagination } from "@/components/admin/common";
+import { FilterBar, FilterSearch, FilterSelect, listHref, Pagination, redirectIfPastEnd } from "@/components/admin/common";
 import { Card, CardHeader, PageHeader } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { cleanSearch, isUuid, parsePage } from "@/lib/admin/forms";
@@ -27,11 +27,12 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   if (f.project) query = query.eq("project_id", f.project);
   if (f.q) query = query.ilike("body", `%${f.q}%`);
   const fromRow = (f.page - 1) * PAGE_SIZE;
-  const [{ data, count }, pinned, projects] = await Promise.all([
+  const [{ data, count, error }, pinned, projects] = await Promise.all([
     query.order("created_at", { ascending: false }).range(fromRow, fromRow + PAGE_SIZE - 1),
     supabase.from("messages").select(MESSAGE_COLUMNS).eq("pinned", true).order("created_at", { ascending: false }).limit(5),
     projectOptions(supabase),
   ]);
+  redirectIfPastEnd(error, listHref("/admin/messages", { kind: f.kind, project: f.project, q: f.q }));
   const filtered = !!(f.kind || f.project || f.q);
   const total = count ?? 0;
 
