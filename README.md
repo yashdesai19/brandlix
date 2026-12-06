@@ -81,7 +81,10 @@ Public sign-up is off; admins are created with `npm run admin:create`. A new acc
 access. `proxy.ts` only redirects signed-out visitors (convenience). Every admin page and Server Action calls
 `requireAdmin()`, which verifies the session with Supabase Auth and checks the `admin` role. Underneath, row-level
 security on every table allows rows only to active admins, and visitors (`anon`) have no table privileges at
-all. The secret key is used only on the server, to store Contact briefs.
+all. The secret key is used only on the server, to store Contact briefs. Admin responses carry a
+Content-Security-Policy with a fresh nonce per request (`src/proxy.ts`: only the app's own scripts run), and
+`X-Frame-Options`, `nosniff`, `Referrer-Policy` and `Permissions-Policy` (`next.config.ts`). Private files are
+only ever handed out as signed links that expire (60 seconds for downloads).
 
 ### How it stays faithful
 - **CSS and artwork are copied, not retyped.** `src/styles/*.css` and the large SVG illustrations were
@@ -107,7 +110,13 @@ npm run parity            # screenshots of original vs port at 1440/1024/768/390
 npm run parity -- --quick # 1440 and 390 only
 npm run parity -- --only=studio   # any part of a shot id
 npm run smoke             # behaviour checks (menu, transitions, brief, fallback, reduced motion …)
+npm run e2e:admin         # the whole admin portal against the LOCAL Supabase stack (189 checks)
+node scripts/security-probe.mjs   # RLS, storage, audit-log tampering, odd URLs, security headers
+node scripts/ui-review.mjs 1536 730   # screenshots of every admin page at that size → ui-review/
 ```
+
+`npm run smoke` works with or without Supabase: with it, the Contact brief stores briefs ("online" mode)
+and the script checks the email-app link instead of the copy box.
 
 Both use your installed Chrome. 3D runs on software WebGL (SwiftShader) there, which is slow but deterministic.
 **Real-device performance has not been measured.** Check on a real phone and laptop.
@@ -159,7 +168,9 @@ Both use your installed Chrome. 3D runs on software WebGL (SwiftShader) there, w
 - **Payments:** tracking only. Overpayment is refused by the database; balances are computed, never stored.
 - **Reports:** charts are plain SVG/HTML (no chart library), colours checked for colour-blind readers, each with
   a table view. CSV exports: projects, workload, costs, payments ledger, inquiries.
-- **`npm run e2e:admin`** covers every module (183 checks).
+- **Reports print:** "Print / Save as PDF" on Performance Reports prints just the report (A4, no sidebar or
+  filters); use the browser's "Save as PDF" for a PDF.
+- **`npm run e2e:admin`** covers every module (189 checks), on `next build` and on `next dev`.
 
 ## Next
 Owner review of the portal, a hosted Supabase project (`npx supabase db push`), and the open items above.

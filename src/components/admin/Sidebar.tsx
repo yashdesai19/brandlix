@@ -98,14 +98,14 @@ export function Sidebar({ admin, counts }: { admin: { name: string; email: strin
   return (
     <>
       {/* desktop */}
-      <aside className="sticky top-0 hidden h-dvh w-[264px] flex-col bg-ink text-ivory lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-[264px] flex-col bg-ink text-ivory lg:flex print:!hidden">
         <Link href="/admin/dashboard" className="px-6 pb-2 pt-5"><Wordmark /><span className="ml-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-stone">admin</span></Link>
         {nav}
         {account}
       </aside>
 
       {/* mobile bar + drawer */}
-      <div className="sticky top-0 z-30 flex items-center justify-between bg-ink px-5 py-3 text-ivory lg:hidden">
+      <div className="sticky top-0 z-30 flex items-center justify-between bg-ink px-5 py-3 text-ivory lg:hidden print:hidden">
         <Link href="/admin/dashboard"><Wordmark className="text-lg" /></Link>
         <button onClick={() => setOpen(true)} aria-expanded={open} aria-controls="admin-drawer" className="flex items-center gap-2 text-sm font-semibold">
           <Menu aria-hidden className="size-5" /> Menu

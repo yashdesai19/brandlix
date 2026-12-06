@@ -6,11 +6,11 @@ const nextConfig: NextConfig = {
   // Keep the dev overlay badge out of screenshots taken against `next dev`.
   devIndicators: false,
   // Admin portal hardening: never framed (clickjacking), no MIME sniffing, no full URLs leaked in
-  // Referer to other sites, no camera/microphone/location. The public site is left as approved.
+  // Referer to other sites, no camera/microphone/location. The Content-Security-Policy (with a
+  // per-request nonce) is set in src/proxy.ts. The public site is left as approved.
   headers() {
     const adminHeaders = [
       { key: "X-Frame-Options", value: "DENY" },
-      { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },

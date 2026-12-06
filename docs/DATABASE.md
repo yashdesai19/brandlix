@@ -39,8 +39,13 @@ PostgreSQL on Supabase. The schema lives in `supabase/migrations/` (apply in fil
 - `activity_logs` is read-only; `approval_events` cannot be edited or deleted.
 - Storage: the `project-files` bucket is private; only admins can read or write it. Files are shared
   only through time-limited signed URLs.
+  Design files are stored as `projects/<project id>/<file id>/<random>.<ext>` (the original name is kept in
+  `file_versions`). The browser uploads straight to the bucket with a one-time signed upload URL created by a
+  Server Action; the server then checks the stored object (size, type) before recording the version.
+  Downloads go through `/admin/files/download/<version id>`, which issues a 60-second signed link.
   Staff profile images live there too, under `staff/<id>/` (resized to 320 px WebP in the browser, 512 KB max
   on the server) and are shown through 1-hour signed URLs.
+- Performance reports are computed from the tables and views on each request; no totals are stored.
 - The server's secret key (bypasses RLS) is used only to store Contact briefs and by `scripts/create-admin.mjs`.
 
 ## Changing the schema

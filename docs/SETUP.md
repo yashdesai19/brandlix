@@ -77,6 +77,9 @@ Useful commands:
 ### 2.2 Hosting (Vercel recommended)
 Import the repository and set the environment variables from `.env.example`, with production values.
 `SUPABASE_SECRET_KEY` must **never** be prefixed with `NEXT_PUBLIC_`.
+Set them **before the first build**: `NEXT_PUBLIC_*` values are built into the app, and the admin's
+Content-Security-Policy allows exactly that Supabase URL for uploads and image previews. Changing the
+Supabase project later means a new build.
 
 ### 2.3 First admin
 On your own computer, with the **production** URL and secret key in the environment:
@@ -102,10 +105,27 @@ Without them, briefs are still stored and shown in `/admin/inquiries`.
   On the free plan, export regularly: `npx supabase db dump -f backup.sql` (schema) and
   `npx supabase db dump --data-only -f data.sql`.
 - **Files:** Supabase database backups do **not** include Storage files (the `project-files`
-  bucket). Copy the bucket to another store on a schedule (Supabase Storage is S3-compatible,
-  so `rclone` works). This matters from Phase 4, when design files are uploaded.
+  bucket: design files and staff photos). Copy the bucket to another store on a schedule (Supabase
+  Storage is S3-compatible, so `rclone` works).
 
 ## 4. Limits to confirm with the owner
 - Upload size: the `project-files` bucket allows **50 MB per file** (the free plan's maximum).
-  Large PSD/AI files need a paid plan; raise `file_size_limit` in the last migration then.
+  Large PSD/AI files need a paid plan. Then raise both limits together: the bucket, in a **new**
+  migration (`update storage.buckets set file_size_limit = … where id = 'project-files';`, never by
+  editing an applied one), and `MAX_FILE_BYTES` in `src/lib/admin/file-types.ts` (the form and the
+  server check it too).
 - Storage and backup retention budget.
+
+## 5. Go-live checklist
+1. Supabase project created (Mumbai), `npx supabase db push` done, public sign-up off, Site URL and
+   the `/admin/auth/confirm` redirect URL set, SMTP configured (section 2.1).
+2. Hosting environment variables set **before** the first build (section 2.2); the site builds.
+3. First admin created with `npm run admin:create`; temporary password changed in **Settings**.
+4. On the live site, signed in as the admin:
+   - each sidebar module opens; add a test client, project and task, then delete them;
+   - upload a small PNG to a project, approve it, download it, then delete the test project's file;
+   - "Forgot password" sends an email that works once;
+   - `curl -I https://YOUR-DOMAIN/admin/login` shows `content-security-policy` and `x-frame-options: DENY`.
+5. Contact page: send a test brief and find it in **Inquiries** (and in your inbox, if 2.4 is set up).
+6. Backups scheduled for the database **and** the `project-files` bucket (section 3).
+7. Check on a real phone and laptop (the automated checks run in headless Chrome only).

@@ -191,6 +191,17 @@ try {
     check("security: admin pages can't be framed and aren't MIME-sniffed",
       h["x-frame-options"] === "DENY" && (h["content-security-policy"] ?? "").includes("frame-ancestors 'none'") && h["x-content-type-options"] === "nosniff" && h["referrer-policy"] === "strict-origin-when-cross-origin");
   }
+  {
+    const r1 = await page.request.get(`${APP}/admin/staff`);
+    const html = await r1.text();
+    const csp1 = r1.headers()["content-security-policy"] ?? "";
+    const nonce = csp1.match(/'nonce-([^']+)'/)?.[1];
+    const r2 = await page.request.get(`${APP}/admin/staff`);
+    const scripts = [...html.matchAll(/<script[\s>][^>]*>?/g)].map((m) => m[0]);
+    check("security: CSP allows only this response's scripts (nonce + strict-dynamic, no unsafe-inline scripts)",
+      !!nonce && csp1.includes("'strict-dynamic'") && !/script-src[^;]*'unsafe-inline'/.test(csp1) && scripts.length > 0 && scripts.every((t) => t.includes(`nonce="${nonce}"`)), `${scripts.length} scripts, ${html.length} bytes, status ${r1.status()}`);
+    check("security: a new nonce on every request", nonce !== (r2.headers()["content-security-policy"] ?? "").match(/'nonce-([^']+)'/)?.[1]);
+  }
   await page.goto(`${APP}/admin/staff?work_type=full_time&status=active`);
   check("staff: work type + status filters", (await page.locator("tbody tr").allTextContents()).every((t) => t.includes("Full-time") && t.includes("Active")));
 
@@ -715,6 +726,12 @@ try {
   const avg = await statOf("avg-completion");
   check("reports: average completion time is computed from completed projects", /^\d+(\.\d)? days$/.test(avg), avg);
   await page.screenshot({ path: `${OUT}/reports-1440.png`, fullPage: true, caret: "initial" });
+  check("reports: Print / Save as PDF button", await page.isVisible("main button:has-text('Save as PDF')"));
+  await page.emulateMedia({ media: "print" });
+  check("reports: print layout hides the sidebar, period filters and buttons",
+    !(await page.isVisible("aside")) && !(await page.isVisible("form[aria-label='Report period']")) && !(await page.isVisible("main button:has-text('Save as PDF')")) && await page.isVisible("[data-stat='projects-new']"));
+  await page.pdf({ path: `${OUT}/reports.pdf`, format: "A4", printBackground: true });
+  await page.emulateMedia({ media: "screen" });
   await page.goto(`${APP}/admin/reports?from=${istDayOf(-1)}&to=${today0}`);
   check("reports: custom date range", ((await page.textContent("main header, main h1 + p, main p")) ?? "").length > 0 && (await page.inputValue("input[name=from]")) === istDayOf(-1));
   await page.goto(`${APP}/admin/reports?preset=this-year`);

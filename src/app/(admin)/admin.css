@@ -28,3 +28,15 @@
   :focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; border-radius: 4px; }
   ::selection { background: var(--color-signal); color: var(--color-ink); }
 }
+
+/* Printing / "Save as PDF" (Performance Reports has a button for it): content only, white page,
+   cards and table rows never split across pages, charts keep their colours. */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body { background: #fff !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  main#main { max-width: none !important; padding: 0 !important; }
+  section, tr, figure, [data-stat] { break-inside: avoid; }
+  details > summary { display: none; }
+  a { text-decoration: none !important; }
+}

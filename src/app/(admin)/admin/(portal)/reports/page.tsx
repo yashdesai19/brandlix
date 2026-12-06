@@ -2,6 +2,7 @@ import { Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BarList, ColumnChart, StatTile } from "@/components/admin/charts";
+import { PrintButton } from "@/components/admin/PrintButton";
 import { listHref } from "@/components/admin/common";
 import { PROJECT_STATUSES } from "@/components/admin/status";
 import { buttonStyles, Card, CardHeader, cn, PageHeader } from "@/components/admin/ui";
@@ -29,14 +30,15 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     <>
       <PageHeader eyebrow="Operations" title="Performance Reports" description={`${formatDate(r.from)} – ${formatDate(r.to)}. Project counts by status are as of today; everything else is for the period.`}
         actions={
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 print:hidden">
+            <PrintButton label="Print / Save as PDF" />
             {["projects", "staff", "costs"].map((t) => (
               <a key={t} href={exportHref(t)} className={buttonStyles({ variant: "outline", size: "sm" })}><Download aria-hidden className="size-4" /> {t === "projects" ? "Projects" : t === "staff" ? "Workload" : "Costs"} CSV</a>
             ))}
           </div>
         } />
 
-      <form className="mb-6 flex flex-wrap items-end gap-2 rounded-2xl border border-line bg-white p-3" role="search" aria-label="Report period">
+      <form className="mb-6 flex flex-wrap items-end gap-2 rounded-2xl border border-line bg-white p-3 print:hidden" role="search" aria-label="Report period">
         <nav aria-label="Period" className="flex flex-wrap gap-1.5">
           {PRESETS.map((p) => (
             <Link key={p.value} href={listHref("/admin/reports", { preset: p.value === "this-month" ? undefined : p.value })} aria-current={period.preset === p.value ? "page" : undefined}
