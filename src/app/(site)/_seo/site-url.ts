@@ -3,7 +3,16 @@
  * Indexing is allowed only on the real production deployment: Vercel previews and local builds
  * are told "noindex" so search engines never pick up a preview URL.
  */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3200").replace(/\/$/, "");
+// Until a domain is set, a Vercel build falls back to its own address (e.g. brandlix.vercel.app) so share
+// previews and canonical links work. Indexing still needs NEXT_PUBLIC_SITE_URL (see ALLOW_INDEXING).
+const VERCEL_HOST =
+  process.env.VERCEL_ENV === "production"
+    ? process.env.VERCEL_PROJECT_PRODUCTION_URL
+    : process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL;
+
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || (VERCEL_HOST ? `https://${VERCEL_HOST}` : "http://localhost:3200")
+).replace(/\/$/, "");
 
 export const ALLOW_INDEXING =
   Boolean(process.env.NEXT_PUBLIC_SITE_URL) &&
