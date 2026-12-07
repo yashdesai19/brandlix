@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "../_seo/page-metadata";
 import "@/styles/fonts-shell.css";
 import "@/styles/shell.css";
 import "@/styles/contact.css";
@@ -11,10 +12,11 @@ import { SiteNav } from "@/components/shell/SiteNav";
 import { SITE, mailHref, telHref, whatsappHref } from "@/config/site";
 import { hasServiceCredentials } from "@/lib/supabase/service";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact — Brandlix",
   description: "Start a project with Brandlix. Tell us what you're building.",
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

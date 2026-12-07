@@ -21,11 +21,11 @@ export interface SiteConfig {
 }
 
 export const SITE: SiteConfig = {
-  email: "hello@brandlix.example", // placeholder until the owner confirms the real address
+  email: "brandlix55@gmail.com", // confirmed by the owner, 5 Dec 2026
   subject: "New project enquiry",
   replyNote: "We reply within two working days.",
-  phone: "",
-  whatsapp: "",
+  phone: "+91 87803 27059",
+  whatsapp: "+91 87803 27059",
   address: "",
   hours: "",
   socials: { instagram: "", behance: "", linkedin: "" },

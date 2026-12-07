@@ -25,3 +25,33 @@
 /* FIX (not in the approved build): the hidden toast sat at translate(-50%,140%), which left ~8px of it
    visible at the bottom of the screen after its first use. Hide it fully off-screen instead. */
 .toast{transform:translate(-50%,calc(100% + 32px))}
+
+/* Brandlix logo (final logo, 5 Dec 2026). The nav uses mix-blend-mode, so its logo is one colour like the text. */
+.logo{display:inline-flex;align-items:center;gap:7px;line-height:0;--bx-ink:currentColor;--bx-acc:currentColor}
+.logo .lg-mark{height:28px;width:auto;aspect-ratio:316.3/333.3}
+.logo .lg-word{height:17px;width:auto;aspect-ratio:999.5/196}
+.mm .logo{--bx-acc:var(--y)}
+@media (max-width:760px){.logo .lg-mark{height:24px}.logo .lg-word{height:14px}}
+
+/* Nav: always visible (owner request, 5 Dec 2026). Over the page top it keeps the approved blend-mode look;
+   once scrolled it becomes a frosted ivory bar and the logo shows its own colours. */
+.nav{transition:background-color .35s var(--ease),box-shadow .35s var(--ease),padding .35s var(--ease),color .35s var(--ease)}
+.nav.solid{mix-blend-mode:normal;color:#161513;background:rgba(244,239,230,.94);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 rgba(22,21,19,.1),0 8px 24px -18px rgba(22,21,19,.35);padding-top:11px;padding-bottom:11px}
+.nav.solid .logo{--bx-ink:#1F1B20;--bx-acc:var(--y)}
+.nav nav a{position:relative}
+.nav nav a:not(.cta-s):not(.soon)::before{content:"";position:absolute;left:0;right:0;bottom:2px;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
+.nav nav a:not(.cta-s):not(.soon):hover::before,.nav nav a:not(.cta-s):not(.soon):focus-visible::before{transform:scaleX(1);transform-origin:left}
+.nav.solid nav a[aria-current=page]::after{background:var(--y)}
+.nav .cta-s{transition:background-color .25s,color .25s,border-color .25s}
+.nav.solid .cta-s{background:#161513;color:#F4EFE6;border-color:#161513}
+.nav.solid .cta-s:hover{background:var(--y);border-color:var(--y);color:#161513}
+/* Mobile menu on short screens (phone in landscape): it scrolls inside, and the links get smaller. */
+.mm{overflow-y:auto;overscroll-behavior:contain}
+.mm ol{list-style:none;padding-left:0}
+@media (max-height:500px){.mm ol{margin-top:3vh}.mm li a,.mm li span{font-size:clamp(28px,10vh,44px)}.mm-foot{margin-top:24px}}
+/* Nav type refinement (6 Dec 2026, requested by the user): display face, tighter tracking, pill "Soon" tag */
+.nav nav{font:500 14px/1 var(--disp);letter-spacing:-.01em;font-feature-settings:"ss01","cv11"}
+.nav nav a,.nav .soon{font-weight:500}
+.nav .soon{display:inline-flex;align-items:center;gap:6px;opacity:.45}
+.nav .soon small{font:600 8.5px/1 var(--sans);letter-spacing:.14em;margin-left:0;padding:3px 6px 2px;border:1px solid currentColor;border-radius:99px}
+.nav .cta-s{font-weight:600;letter-spacing:-.005em}

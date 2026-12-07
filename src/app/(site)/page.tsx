@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "./_seo/page-metadata";
 import { preload } from "react-dom";
 import "@/styles/fonts-home.css";
 import "@/styles/home.css";
@@ -9,10 +10,11 @@ import { PageTransition } from "@/components/shell/PageTransition";
 import { ShellEffects } from "@/components/shell/ShellEffects";
 import { SiteNav } from "@/components/shell/SiteNav";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Brandlix — Graphic design & branding studio",
   description: "Brandlix graphic design & branding studio. All projects are fictional concepts.",
-};
+  path: "/",
+});
 
 export default function HomePage() {
   preload("/fonts/manrope.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });

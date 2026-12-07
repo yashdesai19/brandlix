@@ -5,6 +5,9 @@
  */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
+import { MARK_BOX, MARK_CENTRE } from "@/components/brand/geometry";
+import { LOGO_INK_D, LOGO_ORANGE_D } from "@/components/brand/paths";
 import { BRANDS, BX, KETTLE } from "@/data/home";
 import * as A from "./art";
 
@@ -89,7 +92,7 @@ export function buildStageObjects(scene: THREE.Scene): StageObjects {
     add("ph-" + b.key, ph);
   }
 
-  // Brandlix kit: card stack, letterhead, extruded "b" mark
+  // Brandlix kit: card stack, letterhead, extruded logo mark
   {
     const bm = M({ color: "#EFEAE1" });
     const cm = [bm, bm, bm, bm, M({ map: A.bxCard(), roughness: .7 }), M({ map: A.bxCardBack(), roughness: .7 })];
@@ -102,18 +105,25 @@ export function buildStageObjects(scene: THREE.Scene): StageObjects {
     add("bx-cards", g);
     add("bx-letter", new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.26, .01), [bm, bm, bm, bm, M({ map: A.letterhead(), roughness: .85 }), bm]));
 
-    const sh = new THREE.Shape();
-    sh.moveTo(-.62, -.75); sh.lineTo(-.32, -.75); sh.lineTo(-.32, .75); sh.lineTo(-.62, .75); sh.lineTo(-.62, -.75);
-    const ring = new THREE.Shape(); ring.absarc(.08, -.3 + 0, .45, 0, Math.PI * 2, false);
-    const hole = new THREE.Path(); hole.absarc(.08, -.3, .18, 0, Math.PI * 2, true); ring.holes.push(hole);
-    const ex = { depth: .22, bevelEnabled: true, bevelThickness: .03, bevelSize: .025, bevelSegments: 4, curveSegments: 48 };
+    // The final mark (ink ring + orange crescent), extruded from the logo paths. Same height (1.52) and centre
+    // (.135, .01) as the old "b", so the choreography poses still fit.
+    const [cx, cy] = MARK_CENTRE;
+    const k = 1.52 / MARK_BOX[3]; // world units per source pixel
+    const ex = { depth: .22 / k, bevelEnabled: true, bevelThickness: .03 / k, bevelSize: .012 / k, bevelSegments: 4, curveSegments: 16 };
     const lg = new THREE.Group();
     const ink = M({ color: "#161513", roughness: .35, metalness: .1 });
-    const s1 = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, ex), ink), s2 = new THREE.Mesh(new THREE.ExtrudeGeometry(ring, ex), ink);
-    const dot = new THREE.Mesh(new THREE.SphereGeometry(.17, 48, 32), M({ color: "#FFC629", roughness: .3 }));
-    dot.position.set(.72, .6, .11);
-    lg.add(s1, s2, dot);
-    lg.children.forEach((m) => (m.position.z -= .11));
+    const acc = M({ color: "#A8420A", roughness: .5 }); // darker than #ED711D: the scene lighting lifts it back to the logo orange
+    for (const [d, mat] of [[LOGO_INK_D, ink], [LOGO_ORANGE_D, acc]] as const) {
+      const { paths } = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="${d}"/></svg>`);
+      for (const shape of paths.flatMap((p) => p.toShapes())) {
+        if (Math.max(...shape.getPoints().map((pt) => pt.y)) > MARK_BOX[1] + MARK_BOX[3] + 4) continue; // wordmark, not the mark
+        const geo = new THREE.ExtrudeGeometry(shape, ex);
+        geo.translate(-cx, -cy, 0);
+        geo.scale(k, -k, -k); // SVG y points down: flip y, and z too so the faces keep their winding
+        geo.translate(.135, .01, .11);
+        lg.add(new THREE.Mesh(geo, mat));
+      }
+    }
     add("bx-logo", lg);
   }
 
