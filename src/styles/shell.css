@@ -67,3 +67,13 @@ footer.ft{background:var(--ink);color:var(--iv);padding:70px var(--pad) 26px;ove
 .nav .cta-s{transition:background-color .25s,color .25s,border-color .25s}
 .nav.solid .cta-s{background:#161513;color:#F4EFE6;border-color:#161513}
 .nav.solid .cta-s:hover{background:var(--y);border-color:var(--y);color:#161513}
+/* Mobile menu on short screens (phone in landscape): it scrolls inside, and the links get smaller. */
+.mm{overflow-y:auto;overscroll-behavior:contain}
+.mm ol{list-style:none;padding-left:0}
+@media (max-height:500px){.mm ol{margin-top:3vh}.mm li a,.mm li span{font-size:clamp(28px,10vh,44px)}.mm-foot{margin-top:24px}}
+/* Nav type refinement (6 Dec 2026, requested by the user): display face, tighter tracking, pill "Soon" tag */
+.nav nav{font:500 14px/1 var(--disp);letter-spacing:-.01em;font-feature-settings:"ss01","cv11"}
+.nav nav a,.nav .soon{font-weight:500}
+.nav .soon{display:inline-flex;align-items:center;gap:6px;opacity:.45}
+.nav .soon small{font:600 8.5px/1 var(--sans);letter-spacing:.14em;margin-left:0;padding:3px 6px 2px;border:1px solid currentColor;border-radius:99px}
+.nav .cta-s{font-weight:600;letter-spacing:-.005em}
