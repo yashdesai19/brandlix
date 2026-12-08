@@ -21,6 +21,8 @@ section,.svc,footer{position:relative}.inner,.binfo,.svinfo{position:relative;z-
 .hero .meta{max-width:300px;font-size:15px;color:var(--mut)}.hero .meta a{display:inline-flex;margin-top:18px;background:var(--ink);color:var(--iv);text-decoration:none;padding:13px 20px;border-radius:99px;font-weight:600;font-size:14px}
 .wm{font:800 min(19.6vw,36vh)/.8 var(--disp);letter-spacing:-.075em;white-space:nowrap;align-self:end;overflow:hidden;padding-top:.04em;position:relative;z-index:1}.wm span{display:inline-block}.wm .dot{color:var(--y)}
 .hero .foot{display:flex;justify-content:space-between;font:500 12px var(--sans);color:var(--mut);margin-top:18px;position:relative;z-index:4}
+/* on short screens the 3D objects reach the hint line: a page-coloured pill keeps it readable */
+.hero .foot span{background:var(--iv);padding:3px 9px;margin:-3px -9px;border-radius:99px}
 /* 02 philosophy (sticky) */
 #philo{height:420vh}.stick{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:1fr 1.1fr;gap:var(--pad);padding:100px var(--pad) 50px;align-items:center;overflow:hidden}
 .ptext h2{margin:22px 0 34px}.psteps{display:grid;gap:4px;max-width:440px}.ps{padding:14px 0;border-top:1px solid var(--line);opacity:.32;transition:opacity .4s}.ps.on{opacity:1}.ps h3{font:600 15px var(--sans)}.ps p{font-size:14px;color:var(--mut);margin-top:4px;max-height:0;overflow:hidden;transition:max-height .5s}.ps.on p{max-height:90px}
@@ -87,3 +89,5 @@ footer .wm,footer .endwm{--bx-ink:var(--iv)}
 .nav .cta-s{transition:background-color .25s,color .25s,border-color .25s}
 .nav.solid .cta-s{background:#161513;color:#F4EFE6;border-color:#161513}
 .nav.solid .cta-s:hover{background:var(--y);border-color:var(--y);color:#161513}
+/* phone + WhatsApp under the footer email */
+.fphone{margin-top:14px;font-size:14px;opacity:.75}.fphone a{color:inherit;text-decoration:underline;text-underline-offset:3px}

@@ -51,11 +51,11 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         } />
       {sp.notice === "deleted" && <Alert tone="success" className="mb-4">Work entry deleted.</Alert>}
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+      <div className="mb-4 grid grid-cols-3 gap-2 sm:gap-3">
         {[["Agreed work value", sums.gross], ["Paid", sums.paid], ["Balance owed", sums.balance]].map(([label, v]) => (
-          <div key={label as string} className="rounded-2xl border border-line bg-white p-5">
-            <p className="text-[13px] font-medium text-muted">{label}{filtered ? " (filtered)" : ""}</p>
-            <p className={cn("mt-2 font-display text-[30px] font-light leading-none tracking-[-0.03em]", label === "Balance owed" && (v as number) > 0 && "text-warning")} data-total={label}>{formatINR(v as number)}</p>
+          <div key={label as string} className="rounded-2xl border border-line bg-white p-3 sm:p-5">
+            <p className="text-[11px] font-medium text-muted sm:text-[13px]">{label}{filtered ? " (filtered)" : ""}</p>
+            <p className={cn("mt-1.5 font-display text-lg sm:mt-2 sm:text-[30px] font-light leading-none tracking-[-0.03em]", label === "Balance owed" && (v as number) > 0 && "text-warning")} data-total={label}>{formatINR(v as number)}</p>
           </div>
         ))}
       </div>

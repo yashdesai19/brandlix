@@ -37,7 +37,9 @@ try {
     await p.screenshot({ path: `ui-review/${name}-${W}.png`, caret: "initial" });
     await p.screenshot({ path: `ui-review/${name}-${W}-full.png`, fullPage: true, caret: "initial" });
   }
-  await p.goto(`${APP}/admin/login`);
-  await p.screenshot({ path: `ui-review/00-login-${W}.png` });
+  // signed out, so the login page itself is shown (signed in, it redirects to the dashboard)
+  const out = await (await b.newContext({ viewport: { width: W, height: H } })).newPage();
+  await out.goto(`${APP}/admin/login`);
+  await out.screenshot({ path: `ui-review/00-login-${W}.png` });
 } finally { await b.close(); await sb.auth.admin.deleteUser(a.user.id); }
 console.log("done", W, H);

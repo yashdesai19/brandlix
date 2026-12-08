@@ -151,19 +151,26 @@ function MonthGrid({ from, to, month, today, byDay }: { from: string; to: string
   const days: string[] = [];
   for (let d = from; d < to; d = addDays(d, 1)) days.push(d);
   return (
-    <Card className="overflow-x-auto">
-      <div className="grid min-w-[720px] grid-cols-7">
-        {WEEKDAYS.map((w) => <div key={w} className="border-b border-line bg-paper px-2 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-muted">{w}</div>)}
+    <Card className="overflow-hidden">
+      {/* phones: all seven days fit; each day shows dots for its meetings and opens that week */}
+      <div className="grid grid-cols-7">
+        {WEEKDAYS.map((w) => <div key={w} className="border-b border-line bg-paper px-1 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.08em] text-muted sm:px-2 sm:text-left sm:text-xs sm:tracking-[0.1em]">{w}</div>)}
         {days.map((d) => {
           const list = byDay.get(d) ?? [];
           const inMonth = d.startsWith(month);
           return (
-            <div key={d} data-day={d} className={cn("min-h-28 border-b border-r border-line p-1.5 [&:nth-child(7n+7)]:border-r-0", !inMonth && "bg-paper/70")}>
+            <div key={d} data-day={d} className={cn("min-h-16 min-w-0 border-b border-r border-line p-1 sm:min-h-28 sm:p-1.5 [&:nth-child(7n+7)]:border-r-0", !inMonth && "bg-paper/70")}>
               <Link href={`/admin/meetings/new?date=${d}`} title="Schedule a meeting on this day"
                 className={cn("mb-1 inline-grid size-6 place-items-center rounded-full text-xs tabular-nums hover:bg-ivory", d === today ? "bg-ink font-semibold text-ivory hover:bg-ink" : inMonth ? "text-ink" : "text-stone")}>
                 {Number(d.slice(8))}
               </Link>
-              <div className="grid gap-1">
+              {list.length > 0 && (
+                <Link href={`/admin/meetings?view=week&date=${d}`} aria-label={`${list.length} meeting${list.length === 1 ? "" : "s"}, open the week`}
+                  className="flex flex-wrap gap-0.5 px-1 sm:hidden">
+                  {list.slice(0, 4).map((m) => <span key={m.id} className="size-1.5 rounded-full bg-signal" />)}
+                </Link>
+              )}
+              <div className="hidden gap-1 sm:grid">
                 {list.slice(0, 3).map((m) => <Chip key={m.id} m={m} />)}
                 {list.length > 3 && <Link href={`/admin/meetings?view=week&date=${d}`} className="px-1 text-[11px] font-semibold text-muted hover:text-ink">+{list.length - 3} more</Link>}
               </div>

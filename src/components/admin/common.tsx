@@ -44,7 +44,7 @@ export function Pagination({ page, pages, total, noun, href }: { page: number; p
 /** A GET form of filters: works without JavaScript, keeps the URL shareable. */
 export function FilterBar({ children, clearHref, active }: { children: ReactNode; clearHref: string; active: boolean }) {
   return (
-    <form role="search" className="mb-4 flex flex-wrap items-end gap-2 rounded-2xl border border-line bg-white p-3">
+    <form role="search" className="mb-4 grid grid-cols-2 items-end gap-2 rounded-2xl border border-line bg-white p-3 max-sm:[&_input]:w-full max-sm:[&_input]:min-w-0 max-sm:[&_label]:min-w-0 max-sm:[&_select]:w-full max-sm:[&_select]:min-w-0 sm:flex sm:flex-wrap">
       {children}
       <button className={buttonStyles({ variant: "primary", size: "sm" })}>Apply</button>
       {active && <Link href={clearHref} className={buttonStyles({ variant: "ghost", size: "sm" })}>Clear</Link>}
@@ -66,7 +66,7 @@ export function FilterSelect({ name, label, value, options, allLabel = "All" }: 
 
 export function FilterSearch({ value, placeholder, label = "Search" }: { value: string; placeholder: string; label?: string }) {
   return (
-    <label className="grid min-w-52 flex-1 gap-1 text-xs font-semibold text-muted">
+    <label className="col-span-2 grid min-w-52 flex-1 gap-1 text-xs font-semibold text-muted">
       {label}
       <input name="q" defaultValue={value} placeholder={placeholder} className="h-9 rounded-lg border border-line bg-white px-3 text-sm font-normal text-ink placeholder:text-stone focus:border-ink focus:outline-none" />
     </label>

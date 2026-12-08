@@ -35,6 +35,19 @@
 
 /* Printing / "Save as PDF" (Performance Reports has a button for it): content only, white page,
    cards and table rows never split across pages, charts keep their colours. */
+/* Wide tables on small screens: a soft shadow on the edge that has more columns, so it's clear the
+   table scrolls sideways (the white covers move with the content, the shadows stay put). */
+@media (max-width: 1023px) {
+  .overflow-x-auto:has(> table) {
+    background:
+      linear-gradient(to right, #fff 30%, rgb(255 255 255 / 0)) 0 0 / 40px 100% no-repeat local,
+      linear-gradient(to left, #fff 30%, rgb(255 255 255 / 0)) 100% 0 / 40px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgb(22 21 19 / 0.16), transparent) 0 0 / 14px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(22 21 19 / 0.16), transparent) 100% 0 / 14px 100% no-repeat scroll,
+      #fff;
+  }
+}
+
 @media print {
   @page { size: A4; margin: 12mm; }
   html, body { background: #fff !important; }

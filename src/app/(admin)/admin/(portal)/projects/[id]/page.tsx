@@ -118,7 +118,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                   return (
                     <li key={t.id}>
                       <Link href={`/admin/tasks/${t.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 transition hover:bg-paper">
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-[11rem] flex-1">
                           <p className={cn("truncate text-sm font-medium", t.status === "completed" && "text-muted line-through decoration-stone/50")}>{t.title}</p>
                           <p className="truncate text-xs text-muted">
                             {t.task_assignees.map((a) => a.staff?.full_name).filter(Boolean).join(", ") || "Unassigned"}

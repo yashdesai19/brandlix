@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- brand logos are canvas-painted data URLs, not files */
-import { SITE, mailHref } from "@/config/site";
+import { SITE, mailHref, telHref, whatsappHref } from "@/config/site";
 import { BRANDS, PROCESS, SERVICES, pad2 } from "@/data/home";
 import { PHILO_STAGE_SVG, PROCESS_STAGE_SVG } from "./artwork";
 import { LogoWordLetters } from "@/components/brand/Logo";
@@ -101,13 +101,20 @@ export function HomeContent() {
 }
 
 /** The homepage keeps its own approved footer (it differs slightly from the shared one: FILE-DECISIONS C5). */
+const HOME_SOCIALS = [["instagram", "Instagram"], ["behance", "Behance"], ["linkedin", "LinkedIn"]] as const;
+
 export function HomeFooter() {
   return (
     <footer data-scene="foot">
-      <div className="fgrid"><div><p className="fbig">New brand, rebrand or packaging? <a href={mailHref}>{SITE.email}</a></p></div>
+      <div className="fgrid"><div><p className="fbig">New brand, rebrand or packaging? <a href={mailHref}>{SITE.email}</a></p>{SITE.phone && <p className="fphone">Call or WhatsApp <a href={telHref(SITE.phone)}>{SITE.phone}</a>{SITE.whatsapp && <> · <a href={whatsappHref(SITE.whatsapp)} target="_blank" rel="noopener noreferrer">WhatsApp</a></>}</p>}</div>
         <div><h4>Studio</h4><ul><li><a href="#work">Work</a></li><li><a href="#services">Services</a></li><li><a href="#process">Process</a></li></ul></div>
         <div><h4>Services</h4><ul><li>Brand identity</li><li>Packaging</li><li>Print &amp; social</li></ul></div>
-        <div><h4>Follow</h4><ul><li>Instagram</li><li>Behance</li><li>LinkedIn</li></ul></div></div>
+        {HOME_SOCIALS.some(([k]) => SITE.socials[k]) ? (
+          <div><h4>Follow</h4><ul>{HOME_SOCIALS.map(([k, label]) => (SITE.socials[k] ? <li key={k}><a href={SITE.socials[k]} target="_blank" rel="noopener noreferrer">{label}</a></li> : null))}</ul></div>
+        ) : (
+          // no social profiles yet: the column offers the ways to reach the studio instead of dead names
+          <div><h4>Get in touch</h4><ul><li><a href={mailHref}>Email us</a></li>{SITE.phone && <li><a href={telHref(SITE.phone)}>Call us</a></li>}{SITE.whatsapp && <li><a href={whatsappHref(SITE.whatsapp)} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}</ul></div>
+        )}</div>
       <div className="fbot"><span>© 2026 Brandlix. Graphic design &amp; branding studio.</span><span>All projects shown are fictional concept work.</span></div>
     </footer>
   );

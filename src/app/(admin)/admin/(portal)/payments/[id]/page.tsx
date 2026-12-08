@@ -49,11 +49,11 @@ export default async function WorkEntryPage({ params, searchParams }: { params: 
         title={e.description} description={`${e.staff?.full_name} · ${formatDate(e.work_date)}`}
         actions={<Link href={`/admin/payments/${id}/edit`} className={buttonStyles({ variant: "outline", size: "sm" })}><Pencil aria-hidden className="size-4" /> Edit</Link>} />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {[["Agreed value", e.gross_paise], ["Paid", bal?.paid_paise ?? 0], ["Remaining balance", balance]].map(([label, v]) => (
-          <div key={label as string} className="rounded-2xl border border-line bg-white p-5">
-            <p className="text-[13px] font-medium text-muted">{label}</p>
-            <p className="mt-2 font-display text-[30px] font-light leading-none tracking-[-0.03em]" data-total={label}>{formatINR(v as number)}</p>
+          <div key={label as string} className="rounded-2xl border border-line bg-white p-3 sm:p-5">
+            <p className="text-[11px] font-medium text-muted sm:text-[13px]">{label}</p>
+            <p className="mt-1.5 font-display text-lg sm:mt-2 sm:text-[30px] font-light leading-none tracking-[-0.03em]" data-total={label}>{formatINR(v as number)}</p>
           </div>
         ))}
       </div>

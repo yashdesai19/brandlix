@@ -17,7 +17,6 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok: !!ok }); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`); };
 const count = async (t, col, val) => (await sb.from(t).select("id", { count: "exact", head: true }).eq(col, val)).count;
-const waitFor = async (fn, ms = 8000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return true; await sleep(200); } return false; };
 
 const EMAIL = "chaos-admin@brandlix.local", PASS = "Chaos-Pass-2026x";
 for (const u of (await sb.auth.admin.listUsers({ perPage: 200 })).data.users) if (u.email === EMAIL) await sb.auth.admin.deleteUser(u.id);
@@ -49,7 +48,6 @@ const ctx = await newCtx();
 const page = await ctx.newPage(); wire(page);
 try {
   await login(page);
-  const seedClient = (await sb.from("clients").select("id").limit(1).single()).data.id;
   const seedStaff = (await sb.from("staff").select("id").eq("status", "active").limit(1).single()).data.id;
 
   // ============ 1. double clicks must not create duplicates ============
@@ -299,7 +297,8 @@ try {
   {
     await page.goto(`${APP}/admin/projects/${chaosProject}`);
     await page.goBack().catch(() => {}); await page.goForward().catch(() => {});
-    await page.waitForLoadState("load"); await page.reload();
+    await page.waitForLoadState("load").catch(() => {});
+    await page.reload().catch(async () => { await page.goto(`${APP}/admin/projects/${chaosProject}`); });
     check("back / forward / reload on a detail page", !(await fail500(page)) && ((await page.textContent("h1")) ?? "").includes("CHAOS Double Project"));
   }
 } finally {

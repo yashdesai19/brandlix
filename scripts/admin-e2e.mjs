@@ -767,6 +767,15 @@ try {
       const ov = await pm.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       check(`mobile ${path}: no page-level horizontal overflow`, ov <= 0, `${ov}px`);
     }
+    await pm.goto(`${APP}/admin/meetings?view=month`);
+    const days = await pm.evaluate(() => [...document.querySelectorAll("[data-day]")].slice(0, 7).map((d) => d.getBoundingClientRect().right - innerWidth));
+    check("mobile month view: all seven days fit on screen", days.length === 7 && days.every((r) => r <= 1), days.map(Math.round).join(","));
+    const seedProject = (await sb.from("projects").select("id").like("name", "%(demo)").limit(1).single()).data?.id;
+    if (seedProject) {
+      await pm.goto(`${APP}/admin/projects/${seedProject}`);
+      const widths = await pm.evaluate(() => [...document.querySelectorAll("main a[href^='/admin/tasks/'] p.truncate:first-child")].map((p) => Math.round(p.getBoundingClientRect().width)));
+      check("mobile project page: task names keep room next to their badges", widths.length > 0 && widths.every((w) => w >= 150), widths.join(","));
+    }
     await pm.screenshot({ path: `${OUT}/tasks-kanban-390.png`, caret: "initial" });
     await cm.close();
   }

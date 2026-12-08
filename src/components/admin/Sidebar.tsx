@@ -99,7 +99,7 @@ export function Sidebar({ admin, counts }: { admin: { name: string; email: strin
     <>
       {/* desktop */}
       <aside className="sticky top-0 hidden h-dvh w-[264px] flex-col bg-ink text-ivory lg:flex print:!hidden">
-        <Link href="/admin/dashboard" className="px-6 pb-2 pt-5"><Wordmark /><span className="ml-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-stone">admin</span></Link>
+        <Link href="/admin/dashboard" className="flex items-center gap-2.5 px-6 pb-2 pt-5"><Wordmark /><span className="mt-px rounded-full border border-ink-line px-1.5 py-px text-[10px] font-semibold uppercase leading-4 tracking-[0.16em] text-stone">admin</span></Link>
         {nav}
         {account}
       </aside>
